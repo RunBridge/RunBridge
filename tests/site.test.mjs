@@ -159,11 +159,30 @@ test('generated and hand-written pages share both menus and the standard footer'
   }
 });
 
+test('public pages use root-relative internal links and assets in the body', async () => {
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-body-links-'));
+  await buildSite({ outputDir });
+  for (const file of await readdir(outputDir, { recursive: true })) {
+    if (!file.endsWith('.html')) continue;
+    const html = await readFile(path.join(outputDir, file), 'utf8');
+    const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    for (const [, url] of body.matchAll(/\b(?:href|src)\s*=\s*["']([^"']*)["']/gi)) {
+      if (url.startsWith('#') || /^\/(?!\/)/.test(url)) continue;
+      assert.match(url, /^(?:https?:\/\/|mailto:)/i, file);
+      assert.notEqual(new URL(url).origin, siteConfig.origin, file + ' links to ' + url);
+    }
+  }
+});
+
 test('homepage hero has one clear heading and two actions with the configured assembled price', () => {
   const html = renderHomePage();
   const hero = html.match(/<section class="hero-landing">([\s\S]*?)<\/section>/)[1];
   assert.equal(html.match(/<h1\b/g).length, 1);
   assert.match(hero, /<h1>Connect your treadmill to your Garmin<\/h1>/);
+  const alt = hero.match(/<img\b[^>]*alt="([^"]+)"/)[1];
+  assert.match(alt, /RunBridge/);
+  assert.doesNotMatch(alt, /\b(front|back)\b/i);
   assert.equal(hero.match(/<a\b/g).length, 2);
   assert.ok(hero.includes('class="btn btn-primary" href="/compatibility/">Check compatibility</a>'));
   assert.ok(hero.includes(`class="btn btn-secondary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy, $${siteConfig.assembledPrice}</a>`));
@@ -351,6 +370,13 @@ test('Companion shows the Android example and explains the test results', async 
   for (const result of ['Verified Compatible', 'Likely Compatible', 'Inconclusive', 'Not Compatible']) {
     assert.ok(html.includes('<h3>' + result + '</h3>'), result);
   }
+  const verified = html.match(/<h3>Verified Compatible<\/h3>([\s\S]*?)<h3>Likely Compatible<\/h3>/)[1];
+  const button = verified.match(/<div class="button-row">([\s\S]*?)<\/div>/);
+  assert.ok(button);
+  assert.ok(verified.slice(0, button.index).includes('href="/guides/check-compatibility/#watches"'));
+  assert.ok(button[1].includes(`class="btn btn-primary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy, $${siteConfig.assembledPrice}</a>`));
+  assert.ok(verified.includes(siteConfig.diyEtsyUrl));
+  assert.ok(verified.includes('href="/guides/quick-start/"'));
 });
 
 test('discovery pages have one intact purchase panel in main and guides have none', async () => {
@@ -377,11 +403,18 @@ test('discovery pages have one intact purchase panel in main and guides have non
       assert.match(main.slice(panel.index), /<ol>\s*<li>[\s\S]*Indoor Run[\s\S]*solid green LED[\s\S]*<\/ol>/);
     }
     if (route === '/garmin-treadmill-foot-pod/') {
-      const table = main.match(/<div class="table-scroll"[^>]*tabindex="0">[\s\S]*?<\/table>/)[0];
+      const table = main.match(/<table class="sensor-comparison"[\s\S]*?<\/table>/)[0];
       assert.match(main.slice(0, main.indexOf(table)), /<p id="sensor-options"><strong>Four ways to track treadmill pace and distance<\/strong><\/p>/);
-      assert.match(table, /<table\b[^>]*aria-labelledby="sensor-options"/);
-      assert.equal(table.match(/<th scope="col">/g).length, 5);
-      assert.equal(table.match(/<th scope="row">/g).length, 4);
+      assert.match(table, /<table\b[^>]*role="table" aria-labelledby="sensor-options"/);
+      const headers = [...table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g)].map(([, text]) => text);
+      assert.equal(headers.length, 5);
+      const rows = [...table.matchAll(/<tr role="row">([\s\S]*?)<\/tr>/g)].slice(1);
+      assert.equal(rows.length, 4);
+      for (const [, row] of rows) {
+        assert.match(row, /<th scope="row" role="rowheader">/);
+        const labels = [...row.matchAll(/<td role="cell" data-label="([^"]+)">/g)].map(([, label]) => label);
+        assert.deepEqual(labels, headers.slice(1));
+      }
       assert.match(main, /href="https:\/\/npe\.fit\/products\/runn"/);
       assert.match(main, /Skip RunBridge[\s\S]*independent belt measurement[\s\S]*incline/);
     }

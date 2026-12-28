@@ -35,6 +35,10 @@ The test confirmed usable live data. The rest of the title tells you how the tre
 
 [Check your watch’s Bluetooth sensor options](/guides/check-compatibility/#watches) before choosing the assembled device or the [DIY digital download on Etsy]({{DIY_ETSY_URL}}). If you already have RunBridge, [follow the quick start guide](/guides/quick-start/).
 
+<div class="button-row">
+  <a class="btn btn-primary" href="{{ASSEMBLED_ETSY_URL}}">Buy assembled on Etsy, {{ASSEMBLED_PRICE}}</a>
+</div>
+
 ### Likely Compatible
 
 The app found signs of support but couldn’t confirm all the data, often because the belt wasn’t moving. Repeat the test at a safe walking speed.

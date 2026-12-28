@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://runbridge.dev/updater.html" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/style.css?v=20261228-4" />
+  <link rel="stylesheet" href="/style.css?v=20261228-5" />
 
 </head>
 <body>
@@ -69,7 +69,7 @@
       <ul class="step-list" style="margin: 0 0 0.5rem;">
         <li>You have the <b>.uf2</b> file from support (download or email attachment).</li>
         <li>Use a <b>USB cable that supports data</b> (many are charge-only) and a <b>reliable adapter</b> if your computer needs one; avoid flaky hubs if you can.</li>
-        <li>To <b>check the firmware version</b> afterward, use <b>Chrome or Edge</b> on a desktop with the <a href="extractor.html">Extractor</a> page (see below).</li>
+        <li>To <b>check the firmware version</b> afterward, use <b>Chrome or Edge</b> on a desktop with the <a href="/extractor.html">Extractor</a> page (see below).</li>
       </ul>
 
       <div class="doc-jump">
@@ -93,7 +93,7 @@
         <b>Double-tap Reset</b> means press the small <b>Reset</b> button <b>twice quickly</b> (about as fast as a double-click). Use something gentle that won’t scratch the board—a toothpick, plastic pick, or similar. If you are too slow, the board just reboots normally; try again with two quicker taps.
       </p>
       <p style="margin: 0;">
-        <img src="Docs/runbridge-button.png" alt="RunBridge Reset button location next to the USB connector" width="320" style="max-width: 100%; width: 320px; height: auto; border-radius: 8px; border: 1px solid var(--border-subtle); background: white; padding: 1rem;">
+        <img src="/Docs/runbridge-button.png" alt="RunBridge Reset button location next to the USB connector" width="320" style="max-width: 100%; width: 320px; height: auto; border-radius: 8px; border: 1px solid var(--border-subtle); background: white; padding: 1rem;">
       </p>
 
       <h2 id="windows">Windows</h2>
@@ -126,12 +126,12 @@
       The Extractor <strong>does not install firmware</strong>—it only talks to RunBridge over USB so you can <b>confirm the version</b> and <b>collect logs</b> for support. After a successful update (and a USB replug on Mac if needed), you can confirm what is installed:
     </p>
     <ol class="step-list" style="margin: 0;">
-      <li>Open the <a href="extractor.html"><b>Extractor</b></a> in <b>Google Chrome</b> or <b>Microsoft Edge</b> on a desktop computer (Web Serial is required).</li>
+      <li>Open the <a href="/extractor.html"><b>Extractor</b></a> in <b>Google Chrome</b> or <b>Microsoft Edge</b> on a desktop computer (Web Serial is required).</li>
       <li>Plug in RunBridge and connect using the page’s connect button. When prompted, pick the serial device for RunBridge (names may mention <b>RunBridge</b>, <b>nRF52</b>, or USB serial).</li>
       <li>Expand <b>Developer Tools (Serial Command)</b>. In the command box, type <b>d</b> and send it (or press Enter). The device streams a log dump; in that text, look for a line starting with <b>RUNBRIDGE:v</b> followed by the version, and lines such as <b>[BOOT] RunBridge</b> with the version number.</li>
     </ol>
     <p class="guide-lead" style="margin-bottom: 0;">
-      The Extractor’s command table describes <b>d</b> as a log dump—that output is where the firmware version appears. See <a href="extractor.html">Extractor</a> for the full serial command reference.
+      The Extractor’s command table describes <b>d</b> as a log dump—that output is where the firmware version appears. See <a href="/extractor.html">Extractor</a> for the full serial command reference.
     </p>
   </div>
 

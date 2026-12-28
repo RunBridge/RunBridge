@@ -1,6 +1,6 @@
 import { canonicalUrl, siteConfig } from './config.mjs';
 
-const stylesheet = '/style.css?v=20261228-4';
+const stylesheet = '/style.css?v=20261228-5';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -300,7 +300,7 @@ export function renderHomePage() {
       <p class="hero-copy">Send live treadmill-reported speed and distance from a compatible Bluetooth FTMS treadmill to your Garmin watch.</p>
       <p>No subscription. No phone required during your workout. Check compatibility free before purchasing.</p>
       <div class="button-row"><a class="btn btn-primary" href="/compatibility/">Check compatibility</a><a class="btn btn-secondary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy, $${siteConfig.assembledPrice}</a></div></div>
-      <img src="/Docs/runbridge-front.webp" width="640" height="960" alt="Front and back views of the compact RunBridge device" fetchpriority="high">
+      <img src="/Docs/runbridge-front.webp" width="640" height="960" alt="RunBridge, a small black square device with a USB-C port" fetchpriority="high">
     </section>
     <section class="trust-grid"><div><strong>Local Bluetooth</strong><span>No unnecessary cloud account</span></div><div><strong>No subscription</strong><span>Buy the hardware once</span></div><div><strong>Privacy focused</strong><span>Workout communication stays local</span></div><div><strong>Independently developed</strong><span>Focused support and documentation</span></div></section>
     <section class="review-section"><h2>What RunBridge customers say</h2><p>Recent feedback from the <a class="text-link" href="${siteConfig.etsyUrl}#reviews">RunBridge Etsy shop</a>.</p><div class="review-grid">${reviewCards}</div></section>

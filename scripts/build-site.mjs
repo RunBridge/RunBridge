@@ -27,6 +27,8 @@ function interpolate(source) {
     .replaceAll('{{APP_STORE_URL}}', siteConfig.appStoreUrl)
     .replaceAll('{{GOOGLE_PLAY_URL}}', siteConfig.googlePlayUrl)
     .replaceAll('{{DIY_ETSY_URL}}', siteConfig.diyEtsyUrl)
+    .replaceAll('{{ASSEMBLED_ETSY_URL}}', () => siteConfig.assembledEtsyUrl)
+    .replaceAll('{{ASSEMBLED_PRICE}}', () => `$${siteConfig.assembledPrice}`)
     .replace(/<!-- store-badges -->[\s\S]*?<!-- \/store-badges -->/, renderStoreBadges)
     .replaceAll('{{CONNECTION_DIAGRAM}}', renderConnectionDiagram)
     .replaceAll('{{PURCHASE_CTA}}', renderPurchaseCta);

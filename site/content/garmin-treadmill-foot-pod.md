@@ -2,49 +2,47 @@ If you run on a different treadmill every week, a sensor you wear can follow you
 
 <p id="sensor-options"><strong>Four ways to track treadmill pace and distance</strong></p>
 
-<div class="table-scroll" role="region" aria-labelledby="sensor-options" tabindex="0">
-<table class="sensor-comparison" aria-labelledby="sensor-options">
-  <thead>
-    <tr>
-      <th scope="col">Source</th>
-      <th scope="col">What it measures</th>
-      <th scope="col">Needs</th>
-      <th scope="col">Best for</th>
-      <th scope="col">Main limitation</th>
+<table class="sensor-comparison" role="table" aria-labelledby="sensor-options">
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Source</th>
+      <th scope="col" role="columnheader">What it measures</th>
+      <th scope="col" role="columnheader">Needs</th>
+      <th scope="col" role="columnheader">Best for</th>
+      <th scope="col" role="columnheader">Main limitation</th>
     </tr>
   </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Watch estimate</th>
-      <td>Wrist motion to estimate pace and distance</td>
-      <td>A watch with a treadmill activity</td>
-      <td>Steady runs without extra gear</td>
-      <td>Changes in arm swing can skew pace</td>
+  <tbody role="rowgroup">
+    <tr role="row">
+      <th scope="row" role="rowheader">Watch estimate</th>
+      <td role="cell" data-label="What it measures">Wrist motion to estimate pace and distance</td>
+      <td role="cell" data-label="Needs">A watch with a treadmill activity</td>
+      <td role="cell" data-label="Best for">Steady runs without extra gear</td>
+      <td role="cell" data-label="Main limitation">Changes in arm swing can skew pace</td>
     </tr>
-    <tr>
-      <th scope="row">Runner-worn sensor</th>
-      <td>Runner movement to estimate pace and distance</td>
-      <td>A compatible foot pod or running sensor</td>
-      <td>Switching between treadmills</td>
-      <td>Fit and calibration can affect estimates</td>
+    <tr role="row">
+      <th scope="row" role="rowheader">Runner-worn sensor</th>
+      <td role="cell" data-label="What it measures">Runner movement to estimate pace and distance</td>
+      <td role="cell" data-label="Needs">A compatible foot pod or running sensor</td>
+      <td role="cell" data-label="Best for">Switching between treadmills</td>
+      <td role="cell" data-label="Main limitation">Fit and calibration can affect estimates</td>
     </tr>
-    <tr>
-      <th scope="row">Belt or deck sensor</th>
-      <td>Belt movement independently of the console</td>
-      <td>A mounting point and compatible receiver</td>
-      <td>Checking belt speed on one machine</td>
-      <td>Requires installation</td>
+    <tr role="row">
+      <th scope="row" role="rowheader">Belt or deck sensor</th>
+      <td role="cell" data-label="What it measures">Belt movement independently of the console</td>
+      <td role="cell" data-label="Needs">A mounting point and compatible receiver</td>
+      <td role="cell" data-label="Best for">Checking belt speed on one machine</td>
+      <td role="cell" data-label="Main limitation">Requires installation</td>
     </tr>
-    <tr>
-      <th scope="row">FTMS bridge</th>
-      <td>Relays treadmill readings</td>
-      <td>Usable Bluetooth FTMS data and a supported watch</td>
-      <td>Following the console’s speed</td>
-      <td>Inherits treadmill reporting errors</td>
+    <tr role="row">
+      <th scope="row" role="rowheader">FTMS bridge</th>
+      <td role="cell" data-label="What it measures">Relays treadmill readings</td>
+      <td role="cell" data-label="Needs">Usable Bluetooth FTMS data and a supported watch</td>
+      <td role="cell" data-label="Best for">Following the console’s speed</td>
+      <td role="cell" data-label="Main limitation">Inherits treadmill reporting errors</td>
     </tr>
   </tbody>
 </table>
-</div>
 
 ## Try the watch first for steady runs
 

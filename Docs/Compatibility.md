@@ -1,6 +1,6 @@
 # Compatibility
 
-To tell if your treadmill supports Bluetooth FTMS, use the free [RunBridge Companion app](https://runbridge.dev/runbridge-companion/) to look for the Fitness Machine Service and check that it sends live speed while the belt moves. You’ll also need a Garmin watch that accepts an external Bluetooth running sensor.
+To tell if your treadmill supports Bluetooth FTMS, use the free [RunBridge Companion app](/runbridge-companion/) to look for the Fitness Machine Service and check that it sends live speed while the belt moves. You’ll also need a Garmin watch that accepts an external Bluetooth running sensor.
 
 ## What does Bluetooth on the console mean?
 
