@@ -13,6 +13,8 @@ import {
   renderHomePage,
   renderLegacyDocsPage,
   renderPage,
+  renderPurchaseCta,
+  renderStoreBadges,
 } from '../site/templates.mjs';
 import { validateCompatibilityRecords } from './validate-site.mjs';
 
@@ -22,7 +24,9 @@ function interpolate(source) {
   return source
     .replaceAll('{{APP_STORE_URL}}', siteConfig.appStoreUrl)
     .replaceAll('{{GOOGLE_PLAY_URL}}', siteConfig.googlePlayUrl)
-    .replaceAll('{{ETSY_URL}}', siteConfig.etsyUrl);
+    .replaceAll('{{DIY_ETSY_URL}}', siteConfig.diyEtsyUrl)
+    .replaceAll('{{STORE_BADGES}}', renderStoreBadges)
+    .replaceAll('{{PURCHASE_CTA}}', renderPurchaseCta);
 }
 
 function withoutFirstMarkdownHeading(source) {
@@ -87,15 +91,13 @@ export async function buildSite({ outputDir = projectRoot } = {}) {
       ...(page.kind === 'documentation' ? [{ label: 'Guides', href: '/guides/' }] : []),
       { label: page.h1, href: page.route },
     ];
-    const related = page.kind === 'article'
-      ? '<aside class="cta-panel"><h2>Check your treadmill</h2><p>Check the treadmill compatibility list, or test FTMS support with the free RunBridge Companion app.</p><div class="button-row"><a class="btn btn-primary" href="/compatibility/">See compatibility</a><a class="btn btn-ghost" href="/runbridge-companion/">Test with Companion</a></div></aside>'
-      : page.kind === 'documentation'
-        ? '<nav class="doc-next" aria-label="Documentation links"><a href="/guides/">All guides</a><a href="/compatibility/">Treadmill compatibility</a><a href="/runbridge-companion/">Companion app</a></nav>'
-        : '';
+    const docLinks = page.kind === 'documentation'
+      ? '<nav class="doc-next" aria-label="Documentation links"><a href="/guides/">All guides</a><a href="/compatibility/">Treadmill compatibility</a><a href="/runbridge-companion/">Companion app</a></nav>'
+      : '';
     await writeRoute(outputDir, page.route, renderPage({
       ...page,
       title: page.title.includes('RunBridge') ? page.title : `${page.title} | RunBridge`,
-      body: `<div class="prose">${bodyHtml}</div>${related}`,
+      body: `<div class="prose">${bodyHtml}</div>${docLinks}`,
       breadcrumbs: renderBreadcrumbs(crumbs),
       mainClass: page.kind === 'documentation' ? 'page-shell doc-shell' : 'page-shell article-shell',
       ogType: page.kind === 'article' ? 'article' : 'website',

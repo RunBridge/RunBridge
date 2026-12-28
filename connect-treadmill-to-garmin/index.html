@@ -23,7 +23,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/Docs/runbridge-logo-128.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261228-1">
+  <link rel="stylesheet" href="/style.css?v=20261228-2">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"How to connect a Bluetooth treadmill to Garmin","headline":"How to connect a Bluetooth treadmill to Garmin","description":"Learn how FTMS treadmills report workout data, why Garmin watches may not read it directly, and how RunBridge connects compatible treadmills.","url":"https://runbridge.dev/connect-treadmill-to-garmin/","author":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"publisher":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://runbridge.dev/"},{"@type":"ListItem","position":2,"name":"How to connect a Bluetooth treadmill to Garmin","item":"https://runbridge.dev/connect-treadmill-to-garmin/"}]}</script>
 </head>
@@ -70,16 +70,25 @@
 <li>It presents that data to Garmin as a supported running sensor.</li>
 </ol>
 <p>Communication stays local over Bluetooth; RunBridge does not need a cloud account or subscription.</p>
+<aside class="cta-panel">
+  <h2>Want your Garmin to use treadmill-reported pace and distance?</h2>
+  <p>RunBridge connects compatible Bluetooth FTMS treadmills to Garmin as an external running sensor.</p>
+  <div class="button-row">
+    <a class="btn btn-primary" href="/compatibility/">Check compatibility</a>
+    <a class="btn btn-secondary" href="https://runbridge.etsy.com/listing/4441603208/runbridge-bluetooth-treadmill-adapter">Get RunBridge on Etsy, $49</a>
+  </div>
+</aside>
+
 <h2>Before you try to connect</h2>
 <ul>
-<li>Check the <a href="/compatibility/">treadmill compatibility list</a> for your model.</li>
-<li>If the model is not documented, use <a href="/runbridge-companion/">RunBridge Companion</a> to inspect the treadmill&#39;s FTMS data.</li>
+<li>Test your treadmill&#39;s live FTMS data with the free <a href="/runbridge-companion/">RunBridge Companion app</a>.</li>
+<li><a href="/guides/check-compatibility/#watches">Check your watch</a> for an external Bluetooth running sensor option.</li>
 <li>Remember that a treadmill&#39;s displayed speed can itself be miscalibrated. RunBridge relays the data the treadmill reports; it does not measure physical belt speed.</li>
 </ul>
 <h2>Pairing the system</h2>
 <p>Once compatibility is established, follow the <a href="/guides/quick-start/">RunBridge quick start guide</a>. Pair RunBridge to the treadmill first, then add its running sensor on Garmin. If either side does not connect, the <a href="/guides/troubleshooting/">troubleshooting guide</a> explains the LED states and the checks to perform.</p>
 <p>If your main problem is a pace or distance mismatch rather than pairing, read <a href="/garmin-treadmill-accuracy/">why Garmin treadmill data can be wrong</a>.</p>
-</div><aside class="cta-panel"><h2>Check your treadmill</h2><p>Check the treadmill compatibility list, or test FTMS support with the free RunBridge Companion app.</p><div class="button-row"><a class="btn btn-primary" href="/compatibility/">See compatibility</a><a class="btn btn-ghost" href="/runbridge-companion/">Test with Companion</a></div></aside>
+</div>
     </div>
   </main>
   <footer class="site-footer">

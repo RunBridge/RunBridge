@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 import { canonicalUrl, routeToFile, siteConfig } from '../site/config.mjs';
 import { publicRoutes } from '../site/pages.mjs';
-import { renderCompatibilityHub, renderHeader, renderHomePage, renderPage } from '../site/templates.mjs';
+import { escapeHtml, renderCompatibilityHub, renderHeader, renderHomePage, renderPage } from '../site/templates.mjs';
 import { validateCompatibilityRecords, validateSite } from '../scripts/validate-site.mjs';
 
 function jsonLdBlocks(html) {
@@ -99,15 +99,32 @@ test('compatibility hub distinguishes RunBridge-tested from customer-confirmed t
   assert.match(hub, /<h2>Not compatible<\/h2>/);
 });
 
-test('compatibility snapshot lists every treadmill on the hub', async () => {
+test('compatibility starts with Companion and keeps every report in a closed disclosure', async () => {
   const records = JSON.parse(await readFile(new URL('../site/compatibility.json', import.meta.url), 'utf8'));
   assert.deepEqual(validateCompatibilityRecords(records), []);
   const hub = renderCompatibilityHub(records);
   assert.ok(records.length > 0);
+  assert.match(hub, /<h1>Will RunBridge work with my treadmill\?<\/h1>/);
+  assert.doesNotMatch(hub, /<script\b(?! type="application\/ld\+json">)|<input\b|data-search|compat-filter|unlisted|not listed/i);
+  const main = hub.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  const disclosure = main.match(/<details class="compat-examples">([\s\S]*?)<\/details>/);
+  assert.ok(disclosure);
+  const guidance = main.slice(0, disclosure.index);
+  for (const href of [siteConfig.appStoreUrl, siteConfig.googlePlayUrl, '/guides/check-compatibility/', siteConfig.assembledEtsyUrl, siteConfig.diyEtsyUrl]) {
+    assert.ok(guidance.includes(`href="${href}"`), `Missing before examples: ${href}`);
+  }
+  assert.match(guidance, /Verified Compatible[\s\S]*Likely Compatible or Inconclusive[\s\S]*Not Compatible[\s\S]*Do not buy yet/);
+  assert.match(disclosure[1], /<summary>Previously confirmed treadmill examples<\/summary>\s*<p>These are historical reports, not a complete list or a compatibility guarantee\./);
+  const rows = [...disclosure[1].matchAll(/<li class="compat-row" id="([^"]+)">([\s\S]*?)<\/li>/g)];
+  assert.equal(rows.length, records.length);
+  const bySlug = new Map(rows.map(([, slug, row]) => [slug, row]));
 
   for (const record of records) {
     const name = `${record.manufacturer} ${record.model}${record.variant ? ` ${record.variant}` : ''}`;
-    assert.ok(hub.includes(`>${name}</span>`), `hub should list ${name}`);
+    const row = bySlug.get(record.slug);
+    assert.ok(row?.includes(`>${escapeHtml(name)}</span>`), `examples should list ${name}`);
+    assert.ok(row.includes(`data-status="${record.status}"`), name);
+    if (record.note) assert.ok(row.includes(`>${escapeHtml(record.note)}</p>`), name);
   }
   // No per-model detail routes are generated any more.
   assert.doesNotMatch(hub, /href="\/compatibility\/[a-z0-9-]+\/"/);
@@ -257,7 +274,7 @@ test('log extractor renders device and error text without interpreting HTML', as
   assert.equal(elements.get('statusBody').innerHTML, '');
 });
 
-test('generated compatibility guide applies matched store badge hooks', async () => {
+test('generated compatibility guide includes store badges, watch checks and live FTMS steps', async () => {
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-badge-test-'));
   await buildSite({ outputDir });
@@ -265,6 +282,41 @@ test('generated compatibility guide applies matched store badge hooks', async ()
   assert.match(html, /class="store-badges"/);
   assert.match(html, /class="store-badge-google"[^>]+height="58"/);
   assert.match(html, /class="store-badge-apple"[^>]+height="40"/);
+  assert.match(html, /id="watches"[\s\S]*id="nrf-connect"[\s\S]*0x1826[\s\S]*0x2ACD[\s\S]*Enable notifications[\s\S]*safe walking speed/);
+  assert.doesNotMatch(html, /hello@runbridge\.dev|compatibility list/i);
+});
+
+test('discovery pages have one intact purchase panel in main and guides have none', async () => {
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-cta-test-'));
+  await buildSite({ outputDir });
+  for (const route of [
+    '/connect-treadmill-to-garmin/', '/garmin-treadmill-accuracy/', '/garmin-treadmill-foot-pod/',
+    '/runna-garmin-treadmill/', '/runbridge-companion/',
+  ]) {
+    const html = await readFile(path.join(outputDir, routeToFile(route)), 'utf8');
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    assert.doesNotMatch(main, /\{\{PURCHASE_CTA\}\}|compatibility list|<p><aside class="cta-panel"/i, route);
+    assert.equal(main.match(/class="cta-panel"/g)?.length, 1, route);
+    const panel = main.match(/<aside class="cta-panel">([\s\S]*?)<\/aside>/);
+    assert.ok(panel, route);
+    assert.match(panel[1], /<h2>Want your Garmin to use treadmill-reported pace and distance\?<\/h2>/);
+    assert.ok(panel[1].includes('href="/compatibility/">Check compatibility</a>'), route);
+    assert.ok(panel[1].includes(`href="${siteConfig.assembledEtsyUrl}">Get RunBridge on Etsy, $${siteConfig.assembledPrice}</a>`), route);
+    if (route === '/connect-treadmill-to-garmin/') {
+      assert.ok(main.slice(0, panel.index).includes('Communication stays local over Bluetooth'));
+      assert.ok(main.slice(panel.index).includes('Before you try to connect'));
+    }
+    if (route === '/runbridge-companion/') {
+      assert.ok(main.slice(0, panel.index).includes('Not Compatible'));
+      assert.equal(main.split(siteConfig.diyEtsyUrl).length - 1, 1);
+      assert.ok(!main.includes(`href="${siteConfig.etsyUrl}"`));
+    }
+  }
+  for (const route of publicRoutes.filter((route) => route.startsWith('/guides/'))) {
+    const html = await readFile(path.join(outputDir, routeToFile(route)), 'utf8');
+    assert.doesNotMatch(html, /cta-panel|\{\{PURCHASE_CTA\}\}/, route);
+  }
 });
 
 test('public route manifest covers the acquisition funnel and crawlable documentation', () => {

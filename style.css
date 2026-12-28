@@ -949,6 +949,7 @@ footer {
 .home-shell > section > p:not(.eyebrow) { font-size: 1rem; }
 .article-shell { max-width: 780px; }
 .doc-shell { max-width: 860px; }
+.doc-shell :target { scroll-margin-top: 6rem; }
 
 .breadcrumbs ol {
   display: flex;
@@ -962,7 +963,7 @@ footer {
 }
 
 .breadcrumbs li:not(:last-child)::after { content: "/"; margin-left: 0.35rem; color: #64748b; }
-.breadcrumbs a, .prose a, .text-link, .doc-next a { color: #93c5fd; text-decoration: underline; text-underline-offset: 0.18em; }
+.breadcrumbs a, .prose a:not(.btn), .text-link, .doc-next a { color: #93c5fd; text-decoration: underline; text-underline-offset: 0.18em; }
 .page-lede, .hero-copy { color: #cbd5e1; font-size: 1.15rem; max-width: 760px; }
 .eyebrow { color: #93c5fd; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 
@@ -1010,15 +1011,9 @@ footer {
 .trust-grid strong, .trust-grid span { display: block; }
 .trust-grid span { color: var(--text-muted); }
 
-/* Compatibility hub — manufacturer-grouped filterable list */
-.compat-filter { margin: 1.5rem 0; }
-.compat-filter label { display: block; font-weight: 650; margin-bottom: 0.4rem; }
-.compat-filter input {
-  width: 100%; max-width: 440px; padding: 0.6rem 0.85rem;
-  font: inherit; color: var(--text-main);
-  background: #020617; border: 1px solid #334155; border-radius: 0.6rem;
-}
-.compat-status { min-height: 1.2em; margin: 0.5rem 0 0; color: var(--text-muted); font-size: 0.9rem; }
+/* Historical treadmill examples */
+.compat-examples { margin-top: 2rem; border-top: 1px solid #334155; }
+.compat-examples summary { padding: 1rem 0; cursor: pointer; color: #93c5fd; font-weight: 650; }
 .compat-list { margin: 1.5rem 0; }
 .compat-brand { margin: 1.75rem 0; }
 .compat-brand > h2 {
@@ -1044,17 +1039,13 @@ footer {
 .compat-badge[data-status="compatible"] { color: #4ade80; }
 .compat-badge[data-status="reported"] { color: #7dd3fc; }
 .compat-badge[data-status="incompatible"] { color: #fca5a5; }
-.compat-empty {
-  margin: 1.5rem 0; padding: 1rem 1.25rem;
-  border: 1px solid #334155; border-radius: 0.75rem; background: rgba(30, 41, 59, .6);
-}
 .accuracy-note ul { margin: 0.5rem 0 0; padding-left: 1.15rem; display: grid; gap: 0.4rem; }
 .accuracy-note li { color: #d1d5db; }
 
 .accuracy-note, .cta-panel { margin: 2rem 0; padding: 1.25rem; border-radius: 1rem; border: 1px solid #334155; background: rgba(30, 41, 59, .75); }
-.accuracy-note h2, .cta-panel h2 { margin-top: 0; }
 .cta-panel { background: linear-gradient(135deg, rgba(37,99,235,.2), rgba(15,23,42,.92)); }
 .prose h2 { margin-top: 2.25rem; line-height: 1.25; }
+.accuracy-note h2, .cta-panel h2 { margin-top: 0; }
 .prose h3 { margin-top: 1.5rem; }
 .prose p, .prose li { color: #d1d5db; }
 .prose blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid #60a5fa; color: #cbd5e1; }
@@ -1120,10 +1111,15 @@ th { color: #e2e8f0; }
   .hero-landing h1 { font-size: clamp(1.875rem, 8vw, 2.5rem); }
   .hero-landing p:not(.eyebrow) { margin: 0.75rem 0; font-size: 1rem; line-height: 1.5; }
   .hero-landing .button-row { margin-top: 1rem; gap: 0.625rem; }
-  .trust-grid { grid-template-columns: 1fr; }
+  .trust-grid { gap: 0.5rem; font-size: 0.875rem; line-height: 1.35; }
+  .trust-grid div { padding: 0.625rem; }
   .review-grid { grid-template-columns: 1fr; }
   .button-row .btn, .store-buttons .btn, .product-grid .btn { width: 100%; justify-content: center; }
   .compat-badge { margin-left: 0; }
+}
+
+@media (max-width: 349px) {
+  .trust-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

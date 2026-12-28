@@ -14,10 +14,12 @@ RunBridge sits between those two profiles:
 
 Communication stays local over Bluetooth; RunBridge does not need a cloud account or subscription.
 
+{{PURCHASE_CTA}}
+
 ## Before you try to connect
 
-- Check the [treadmill compatibility list](/compatibility/) for your model.
-- If the model is not documented, use [RunBridge Companion](/runbridge-companion/) to inspect the treadmill's FTMS data.
+- Test your treadmill's live FTMS data with the free [RunBridge Companion app](/runbridge-companion/).
+- [Check your watch](/guides/check-compatibility/#watches) for an external Bluetooth running sensor option.
 - Remember that a treadmill's displayed speed can itself be miscalibrated. RunBridge relays the data the treadmill reports; it does not measure physical belt speed.
 
 ## Pairing the system

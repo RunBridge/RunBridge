@@ -21,6 +21,8 @@ Testing happens locally over Bluetooth and follows RunBridge's privacy-first app
 
 ## After the test
 
-If the result is compatible, [get RunBridge from the official Etsy shop]({{ETSY_URL}}) and follow the [quick start guide](/guides/quick-start/). If the test is unclear, use the app's diagnostic information with [RunBridge support](/guides/support-and-policies/) rather than assuming that generic Bluetooth support means FTMS compatibility.
+With **Verified Compatible**, [check your watch's sensor options](/guides/check-compatibility/#watches) before buying. You can get RunBridge assembled or choose the [DIY digital download on Etsy]({{DIY_ETSY_URL}}). For setup, follow the [quick start guide](/guides/quick-start/).
 
-You can also check the [treadmill compatibility list](/compatibility/) to see which models are RunBridge tested or customer confirmed.
+For **Likely Compatible** or **Inconclusive**, repeat the test with the belt moving at a safe walking speed. If you see **Not Compatible** or the result is still unclear, hold off on buying and [contact RunBridge support](/guides/support-and-policies/). You can share diagnostics if you choose.
+
+{{PURCHASE_CTA}}

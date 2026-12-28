@@ -1,6 +1,6 @@
 import { canonicalUrl, siteConfig } from './config.mjs';
 
-const stylesheet = '/style.css?v=20261228-1';
+const stylesheet = '/style.css?v=20261228-2';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -125,6 +125,24 @@ ${page.breadcrumbs ? `      ${page.breadcrumbs}\n` : ''}${page.hideTitle ? '' : 
 `;
 }
 
+export function renderStoreBadges() {
+  return `<div class="store-badges" aria-label="Download RunBridge Companion">
+  <a href="${siteConfig.googlePlayUrl}" aria-label="Get RunBridge Companion on Google Play"><img class="store-badge-google" src="/Docs/badges/google-play.png" alt="Get it on Google Play" width="150" height="58"></a>
+  <a href="${siteConfig.appStoreUrl}" aria-label="Download RunBridge Companion on the App Store"><img class="store-badge-apple" src="/Docs/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
+</div>`;
+}
+
+export function renderPurchaseCta() {
+  return `<aside class="cta-panel">
+  <h2>Want your Garmin to use treadmill-reported pace and distance?</h2>
+  <p>RunBridge connects compatible Bluetooth FTMS treadmills to Garmin as an external running sensor.</p>
+  <div class="button-row">
+    <a class="btn btn-primary" href="/compatibility/">Check compatibility</a>
+    <a class="btn btn-secondary" href="${siteConfig.assembledEtsyUrl}">Get RunBridge on Etsy, $${siteConfig.assembledPrice}</a>
+  </div>
+</aside>`;
+}
+
 const compatibilityStatus = {
   compatible: 'RunBridge tested',
   reported: 'Customer confirmed',
@@ -132,14 +150,12 @@ const compatibilityStatus = {
 };
 
 export function renderCompatibilityHub(records) {
-  const crumbs = [{ label: 'Home', href: '/' }, { label: 'Treadmill compatibility', href: '/compatibility/' }];
+  const h1 = 'Will RunBridge work with my treadmill?';
+  const description = 'Test your treadmill with the free RunBridge Companion app, understand your result and check your watch for Bluetooth running sensor support before buying.';
+  const crumbs = [{ label: 'Home', href: '/' }, { label: 'Check compatibility', href: '/compatibility/' }];
   const fullName = (record) => `${record.manufacturer} ${record.model}${record.variant ? ` ${record.variant}` : ''}`;
-  const searchIndex = (record) => {
-    const raw = fullName(record).toLowerCase();
-    return `${raw} ${raw.replace(/[\s./-]+/g, '')}`.trim();
-  };
   const badge = (record) => `<span class="compat-badge" data-status="${escapeHtml(record.status)}">${escapeHtml(compatibilityStatus[record.status] ?? record.status)}</span>`;
-  const row = (record) => `<li class="compat-row" id="${escapeHtml(record.slug)}" data-search="${escapeHtml(searchIndex(record))}"><div class="compat-row-head"><span class="compat-model">${escapeHtml(fullName(record))}</span>${badge(record)}</div>${record.note ? `<p class="compat-note">${escapeHtml(record.note)}</p>` : ''}</li>`;
+  const row = (record) => `<li class="compat-row" id="${escapeHtml(record.slug)}"><div class="compat-row-head"><span class="compat-model">${escapeHtml(fullName(record))}</span>${badge(record)}</div>${record.note ? `<p class="compat-note">${escapeHtml(record.note)}</p>` : ''}</li>`;
   const group = (heading, items, attr = '') => `<section class="compat-brand"${attr}><h2>${escapeHtml(heading)}</h2><ul>${items.map(row).join('')}</ul></section>`;
 
   const listed = records.filter((record) => record.status !== 'incompatible');
@@ -156,67 +172,46 @@ export function renderCompatibilityHub(records) {
     .join('');
   const incompatibleSection = incompatible.length ? group('Not compatible', incompatible, ' data-group="incompatible"') : '';
 
-  const filterScript = `<script>
-(function () {
-  var wrap = document.querySelector('[data-compat-filter]');
-  if (!wrap) return;
-  wrap.hidden = false;
-  var input = wrap.querySelector('input');
-  var status = document.querySelector('[data-compat-status]');
-  var empty = document.querySelector('[data-compat-empty]');
-  var rows = [].slice.call(document.querySelectorAll('.compat-row'));
-  var groups = [].slice.call(document.querySelectorAll('.compat-brand'));
-  function run() {
-    var value = input.value.trim();
-    var tokens = value.toLowerCase().split(/\\s+/).filter(Boolean);
-    var shown = 0;
-    rows.forEach(function (r) {
-      var hay = r.getAttribute('data-search') || '';
-      var ok = tokens.every(function (t) {
-        var compact = t.replace(/[\\s./-]+/g, '');
-        return hay.indexOf(t) !== -1 || (compact && hay.indexOf(compact) !== -1);
-      });
-      r.hidden = !ok;
-      if (ok) shown += 1;
-    });
-    groups.forEach(function (g) { g.hidden = !g.querySelector('.compat-row:not([hidden])'); });
-    if (empty) empty.hidden = shown !== 0;
-    if (status) {
-      status.textContent = !tokens.length ? ''
-        : shown === 0 ? 'No treadmills match “' + value + '”.'
-        : shown + (shown === 1 ? ' treadmill matches “' : ' treadmills match “') + value + '”.';
-    }
-  }
-  input.addEventListener('input', run);
-  var preset = new URLSearchParams(location.search).get('q');
-  if (preset) { input.value = preset; run(); }
-})();
-</script>`;
-
-  const body = `<p class="page-lede">Check whether a treadmill can send its speed and distance to Garmin through RunBridge. A Bluetooth logo alone is not enough — RunBridge needs a treadmill that broadcasts Bluetooth FTMS workout data.</p>
+  const body = `<p class="page-lede">The best way to check is to test your actual treadmill with the free RunBridge Companion app. Bluetooth support alone does not determine compatibility.</p>
+    ${renderStoreBadges()}
+    <a class="text-link" href="/guides/check-compatibility/">How to test my treadmill</a>
+    <div class="prose">
+      <ol>
+        <li>Install RunBridge Companion on your phone.</li>
+        <li>Power on your treadmill, start the test in Companion and follow the app's instructions. You stay in control of the belt.</li>
+        <li>Read your result and the reasons behind it. The app checks for live speed data over Bluetooth FTMS.</li>
+      </ol>
+      <h2>What your result means</h2>
+      <h3>Verified Compatible</h3>
+      <p>Confirm that your watch supports an external Bluetooth running sensor. Then choose the <a href="${siteConfig.assembledEtsyUrl}">assembled RunBridge on Etsy, $${siteConfig.assembledPrice}</a> or the <a href="${siteConfig.diyEtsyUrl}">DIY digital download</a>.</p>
+      <h3>Likely Compatible or Inconclusive</h3>
+      <p>Repeat the test with the belt moving at a safe walking speed. If the result is still unclear, <a href="mailto:${siteConfig.supportEmail}">contact support</a> with your treadmill and watch models. You can also share diagnostics from the app if you choose.</p>
+      <h3>Not Compatible</h3>
+      <p>Do not buy yet. Some treadmills only broadcast after a workout starts or allow one Bluetooth connection at a time. Close other apps connected to the treadmill and retest during a workout, or <a href="mailto:${siteConfig.supportEmail}">ask support</a>.</p>
+      <h2>Check your watch</h2>
+      <p>Your watch needs an external Bluetooth <strong>Foot Pod</strong> or <strong>Running Speed/Cadence</strong> sensor option. Menus vary by model. <a href="/guides/check-compatibility/#watches">Find the sensor options on your watch</a>.</p>
+      <h2>Can't install the app?</h2>
+      <p>The iPhone app requires iOS 26.5 or later. Try the <a href="/guides/check-compatibility/#nrf-connect">manual check with nRF Connect</a> or email <a href="mailto:${siteConfig.supportEmail}">${siteConfig.supportEmail}</a> with your treadmill and watch models.</p>
+    </div>
+    <details class="compat-examples">
+    <summary>Previously confirmed treadmill examples</summary>
+    <p>These are historical reports, not a complete list or a compatibility guarantee. A different console or firmware may behave differently. Test your own treadmill whether or not its model is listed.</p>
     <aside class="accuracy-note"><h2>What the labels mean</h2><ul>
       <li><strong>RunBridge tested</strong> — RunBridge has run this treadmill with RunBridge and confirmed it works.</li>
       <li><strong>Customer confirmed</strong> — a customer confirms this treadmill works with RunBridge; RunBridge has not independently tested it. Check yours with the free RunBridge Companion app before buying.</li>
       <li><strong>Not compatible</strong> — Customer has reported this treadmill does not work with RunBridge.</li>
     </ul></aside>
-    <div class="compat-filter" data-compat-filter hidden>
-      <label for="compat-search">Find your treadmill</label>
-      <input type="search" id="compat-search" autocomplete="off" spellcheck="false" placeholder="Search by brand or model, e.g. Sole F80">
-      <p class="compat-status" data-compat-status role="status" aria-live="polite"></p>
-    </div>
     <div class="compat-list">${brandSections}${incompatibleSection}</div>
-    <p class="compat-empty" data-compat-empty hidden>No treadmill matches your search. Test yours with the free <a href="/runbridge-companion/">RunBridge Companion</a> app to check it before buying.</p>
-    <section class="cta-panel"><h2>Treadmill not listed?</h2><p>Most FTMS treadmills are not individually listed yet. Use RunBridge Companion to check whether yours broadcasts the workout data RunBridge needs.</p><div class="button-row"><a class="btn btn-primary" href="/runbridge-companion/">Check my treadmill</a><a class="btn btn-ghost" href="/guides/check-compatibility/">Read the compatibility guide</a></div></section>
-    ${filterScript}`;
+    </details>`;
   return renderPage({
     route: '/compatibility/',
     title: 'Treadmill Compatibility with Garmin and RunBridge',
-    description: 'Check whether your treadmill can send speed and distance to Garmin through RunBridge, or test an unlisted treadmill before buying.',
-    h1: 'RunBridge treadmill compatibility',
+    description,
+    h1,
     breadcrumbs: renderBreadcrumbs(crumbs),
     body,
     schema: [
-      { '@context': 'https://schema.org', '@type': 'WebPage', name: 'RunBridge treadmill compatibility', description: 'Which treadmills can send speed and distance to Garmin through RunBridge.', url: canonicalUrl('/compatibility/') },
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: h1, description, url: canonicalUrl('/compatibility/') },
       breadcrumbSchema(crumbs),
     ],
   });
@@ -349,7 +344,7 @@ export function renderLegacyDocsPage() {
         <a href="/guides/check-compatibility/">Check treadmill compatibility</a>
         <a href="/guides/led-states/">RunBridge LED status guide</a>
         <a href="/guides/support-and-policies/">RunBridge support and policies</a>
-        <a href="/compatibility/">Treadmill compatibility list</a>
+        <a href="/compatibility/">Check treadmill and watch compatibility</a>
       </nav>
     </div>
   </main>
