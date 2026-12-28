@@ -1,0 +1,14 @@
+# GitHub Pages builds from the repo root. Keep sources and tools out of the site
+# so Jekyll doesn't turn Markdown into duplicates of the generated pages.
+exclude:
+  - site/
+  - scripts/
+  - tests/
+  - Docs/*.md
+  - Docs/plans/
+  - Docs/superpowers/
+  - README.md
+  - package.json
+  - package-lock.json
+  - node_modules/
+  - "*.code-workspace"

@@ -10,6 +10,7 @@ import {
   renderBreadcrumbs,
   renderCompatibilityHub,
   renderDocsIndex,
+  renderGuideRedirect,
   renderHomePage,
   renderLegacyDocsPage,
   renderPage,
@@ -50,6 +51,9 @@ function pageSchema(page) {
     base.operatingSystem = 'iOS, Android';
     base.isAccessibleForFree = true;
     base.downloadUrl = [siteConfig.appStoreUrl, siteConfig.googlePlayUrl];
+  } else {
+    base.mainEntityOfPage = base.url;
+    base.image = new URL(page.socialImage ?? siteConfig.socialImage, siteConfig.origin).href;
   }
   return base;
 }
@@ -105,7 +109,13 @@ export async function buildSite({ outputDir = projectRoot } = {}) {
     }));
   }
 
-  await writeFile(path.join(outputDir, 'docs.html'), renderLegacyDocsPage(), 'utf8');
+  const guideRoutes = Object.fromEntries(contentPages
+    .filter((page) => page.kind === 'documentation')
+    .map((page) => [path.posix.basename(page.source, '.md'), page.route]));
+  await writeRoute(outputDir, '/docs.html', renderLegacyDocsPage(guideRoutes));
+  for (const [name, route] of Object.entries(guideRoutes)) {
+    await writeRoute(outputDir, `/Docs/${name}.html`, renderGuideRedirect(route));
+  }
 
   const legacyRoutes = ['/updater.html', '/extractor.html', '/analyzer.html', '/terms.html', '/privacy/', '/compliance/', '/compliance/declaration/', '/compliance/regulatory/'];
   const sitemapRoutes = [...new Set([...publicRoutes, ...legacyRoutes])];

@@ -6,7 +6,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 import { canonicalUrl, routeToFile, siteConfig } from '../site/config.mjs';
-import { publicRoutes } from '../site/pages.mjs';
+import { contentPages, publicRoutes } from '../site/pages.mjs';
 import { escapeHtml, renderCompatibilityHub, renderHeader, renderHomePage, renderPage } from '../site/templates.mjs';
 import { validateCompatibilityRecords, validateSite } from '../scripts/validate-site.mjs';
 
@@ -158,23 +158,44 @@ test('homepage hero has one clear heading and two actions with the configured as
   assert.ok(hero.includes(`class="btn btn-secondary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy, $${siteConfig.assembledPrice}</a>`));
 });
 
-test('homepage renders four visible Etsy reviews mirrored by Product schema', () => {
+test('homepage keeps the four attributed Etsy quotes and matches the visible FAQ', () => {
   const html = renderHomePage();
-  assert.equal((html.match(/class="customer-review"/g) ?? []).length, 4);
-  for (const reviewer of ['Rhys', 'Evan', 'Thilo', 'Solvej']) assert.ok(html.includes(`<strong>${reviewer}</strong>`));
-  const product = jsonLdBlocks(html).find((block) => block['@type'] === 'Product');
-  assert.ok(Array.isArray(product.review));
-  assert.equal(product.review.length, 4);
-  assert.deepEqual(product.review.map((review) => review.author.name), ['Evan', 'Thilo', 'Solvej', 'Rhys']);
-  // Multiple reviews must be summarised by an aggregateRating for Google rich results.
-  assert.equal(product.aggregateRating['@type'], 'AggregateRating');
-  assert.equal(product.aggregateRating.reviewCount, product.review.length);
-  assert.equal(product.aggregateRating.ratingValue, 5);
-  // Every offer needs an availability so merchant listing / product snippets validate.
-  for (const offer of product.offers) assert.match(offer.availability, /schema\.org\/InStock/);
+  const reviews = [...html.matchAll(/<figure class="customer-review"><blockquote>“([^<]+)”<\/blockquote><figcaption><strong>([^<]+)<\/strong><span>5-star Etsy review/g)];
+  assert.deepEqual(reviews.map(([, quote, author]) => [author, quote]), [
+    ['Evan', 'Extremely easy to use, very helpful, blows away its competitors'],
+    ['Thilo', 'Works perfectly. Very easy installation.'],
+    ['Solvej', escapeHtml("Everything worked (therefore didn't need customer service), thanks!")],
+    ['Rhys', 'This is exactly what I needed and the seller could not have been more accommodating. I can finally run on my treadmill and have my garmin know exactly how far I went!'],
+  ]);
+  const faq = jsonLdBlocks(html).find((block) => block['@type'] === 'FAQPage');
+  const visible = [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)];
+  assert.deepEqual(faq.mainEntity.map((item) => [escapeHtml(item.name), escapeHtml(item.acceptedAnswer.text)]),
+    visible.map((match) => match.slice(1)));
 });
 
-test('homepage purchase choices link to the configured Etsy listings and match the schema offers', () => {
+test('homepage identifies one organization, one website and only the assembled product', () => {
+  const schema = jsonLdBlocks(renderHomePage());
+  const entities = (type) => schema.filter((block) => block['@type'] === type);
+  assert.equal(JSON.stringify(schema).match(/"@type":"Organization"/g)?.length, 1);
+  assert.deepEqual(entities('Organization'), [{
+    '@context': 'https://schema.org', '@type': 'Organization', name: siteConfig.name, url: siteConfig.origin,
+    logo: `${siteConfig.origin}/Docs/runbridge-logo-128.png`, email: siteConfig.contactEmail, sameAs: [siteConfig.etsyUrl],
+  }]);
+  assert.deepEqual(entities('WebSite'), [{
+    '@context': 'https://schema.org', '@type': 'WebSite', name: siteConfig.name, url: siteConfig.origin,
+  }]);
+  assert.equal(entities('Product').length, 1);
+  const [product] = entities('Product');
+  assert.equal(product.name, 'Assembled RunBridge');
+  assert.deepEqual(product.offers, [{
+    '@type': 'Offer', name: product.name, price: siteConfig.assembledPrice, priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: siteConfig.assembledEtsyUrl,
+  }]);
+  assert.doesNotMatch(JSON.stringify(schema), /"gtin\d*"|"mpn"|shipping|returnPolicy|DIY/i);
+  assert.ok(!JSON.stringify(schema).includes(siteConfig.diyEtsyUrl));
+});
+
+test('homepage purchase choices link to both configured Etsy listings', () => {
   const html = renderHomePage();
   const { assembledEtsyUrl, diyEtsyUrl, etsyUrl } = siteConfig;
 
@@ -187,14 +208,9 @@ test('homepage purchase choices link to the configured Etsy listings and match t
   assert.ok(diy.includes('No hardware ships.'));
   assert.ok(diy.includes(`href="${diyEtsyUrl}">Buy the DIY download on Etsy</a>`));
   assert.ok(html.includes(`href="${etsyUrl}#reviews"`), 'reviews link uses etsyUrl');
-
-  const product = jsonLdBlocks(html).find((block) => block['@type'] === 'Product');
-  const offerUrlByName = Object.fromEntries(product.offers.map((offer) => [offer.name, offer.url]));
-  assert.equal(offerUrlByName['Assembled RunBridge'], assembledEtsyUrl);
-  assert.equal(offerUrlByName['RunBridge DIY digital download'], diyEtsyUrl);
 });
 
-test('generated pages use the RunBridge Etsy shop and avoid obsolete DIY wording', async () => {
+test('generated pages use the RunBridge Etsy shop without review markup or obsolete DIY wording', async () => {
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-etsy-test-'));
   await buildSite({ outputDir });
@@ -214,6 +230,9 @@ test('generated pages use the RunBridge Etsy shop and avoid obsolete DIY wording
   const urls = [];
   for (const file of await htmlFiles(outputDir)) {
     const html = await readFile(file, 'utf8');
+    for (const block of jsonLdBlocks(html)) {
+      assert.doesNotMatch(JSON.stringify(block), /"(?:review|aggregateRating|reviewRating|rating|@id)"/i, file);
+    }
     assert.doesNotMatch(html, /\bDIY\s+kit\b/i, file);
     urls.push(...html.match(/https?:\/\/[^\s"'<>]*etsy\.com[^\s"'<>]*/gi) ?? []);
   }
@@ -339,12 +358,68 @@ test('public route manifest covers the acquisition funnel and crawlable document
 });
 
 test('article metadata targets distinct search intent without thin titles', async () => {
-  const { contentPages } = await import('../site/pages.mjs');
   const pages = contentPages.filter((page) => page.kind === 'article');
   assert.equal(pages.length, 4);
   assert.equal(new Set(pages.map((page) => page.title)).size, pages.length);
   assert.ok(pages.some((page) => page.route === '/garmin-treadmill-accuracy/' && /pace|distance/i.test(page.description)));
   assert.ok(pages.some((page) => page.route === '/runna-garmin-treadmill/' && /independent/i.test(page.description)));
+});
+
+test('Jekyll excludes only sources and tools, preserving public files and Docs assets', async () => {
+  const config = await readFile(new URL('../_config.yml', import.meta.url), 'utf8');
+  const lines = config.split(/\r?\n/).filter((line) => line.trim() && !line.startsWith('#'));
+  assert.equal(lines.shift(), 'exclude:');
+  const exclusions = lines.map((line) => {
+    assert.match(line, /^  - (?:[\w./-][\w.*\/-]*|"[\w.*\/-]+")$/);
+    return line.slice(4).replaceAll('"', '');
+  });
+  assert.deepEqual(new Set(exclusions), new Set([
+    'site/', 'scripts/', 'tests/', 'Docs/*.md', 'Docs/plans/', 'Docs/superpowers/',
+    'README.md', 'package.json', 'package-lock.json', 'node_modules/', '*.code-workspace',
+  ]));
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-jekyll-test-'));
+  await buildSite({ outputDir });
+  const built = await readdir(outputDir, { recursive: true });
+  const patterns = exclusions.map((entry) => new RegExp('^' + entry.replaceAll('.', '\\.').replaceAll('*', '.*')));
+  for (const file of [...built, 'CNAME', 'label/2in-label.html', 'google55a80a6d33539f54.html']) {
+    assert.ok(!patterns.some((pattern) => pattern.test(file.replaceAll(path.sep, '/'))), file);
+  }
+});
+
+test('all sitemap routes have unique metadata and indexable self canonicals', async () => {
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-metadata-test-'));
+  const { routes } = await buildSite({ outputDir });
+  const titles = new Set();
+  const descriptions = new Set();
+  const sitemap = await readFile(path.join(outputDir, 'sitemap.xml'), 'utf8');
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]), routes.map(canonicalUrl));
+  for (const route of routes) {
+    const html = await readFile(path.join(outputDir, routeToFile(route)), 'utf8');
+    for (const [pattern, seen] of [
+      [/<title>([^<]+)<\/title>/g, titles],
+      [/<meta name="description" content="([^"]+)"/g, descriptions],
+    ]) {
+      const values = [...html.matchAll(pattern)].map((match) => match[1].trim());
+      assert.equal(values.length, 1, route);
+      assert.ok(values[0] && !seen.has(values[0]), `Missing or duplicate metadata on ${route}`);
+      seen.add(values[0]);
+    }
+    const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+    assert.deepEqual(canonicals.map((match) => match[1]), [canonicalUrl(route)], route);
+    assert.doesNotMatch(html, /noindex|href="\/privacy"/i, route);
+
+    const page = contentPages.find((item) => item.route === route);
+    if (!page) continue;
+    const type = { article: 'Article', documentation: 'TechArticle', software: 'SoftwareApplication' }[page.kind];
+    const entity = jsonLdBlocks(html).find((block) => block['@type'] === type);
+    assert.equal(entity.url, canonicalUrl(route));
+    if (type !== 'SoftwareApplication') {
+      assert.equal(entity.mainEntityOfPage, entity.url);
+      assert.equal(entity.image, new URL(page.socialImage ?? siteConfig.socialImage, siteConfig.origin).href);
+    }
+  }
 });
 
 test('static build emits crawlable funnel and documentation pages', async () => {
@@ -372,6 +447,21 @@ test('static build emits crawlable funnel and documentation pages', async () => 
   assert.match(legacyDocs, /location\.replace/);
   assert.doesNotMatch(legacyDocs, /<ul>|Quick start<\/a>|Primary navigation/);
   assert.doesNotMatch(legacyDocs, /fetch\(|marked\.min\.js|jsdelivr/i);
+  const script = legacyDocs.match(/<script>(.*?)<\/script>/)[1];
+  const guides = contentPages.filter((page) => page.kind === 'documentation');
+  for (const name of ['Compatibility', 'QuickStart', 'Troubleshooting', 'LED-States', 'Support-and-Policies']) {
+    const { route } = guides.find((page) => page.source === `Docs/${name}.md`);
+    const file = `Docs/${name}.html`;
+    const redirect = await readFile(path.join(outputDir, file), 'utf8');
+    assert.ok(redirect.includes(`<meta http-equiv="refresh" content="0; url=${canonicalUrl(route)}">`), file);
+    assert.ok(redirect.includes(`<link rel="canonical" href="${canonicalUrl(route)}">`), file);
+    assert.ok(redirect.includes(`<a href="${route}">`), file);
+    assert.doesNotMatch(redirect, /noindex/i, file);
+    assert.ok(!sitemap.includes(file), file);
+    const targets = [];
+    vm.runInNewContext(script, { URLSearchParams, location: { search: `?page=${name}`, replace: (url) => targets.push(url) } });
+    assert.deepEqual(targets, [route], name);
+  }
 
   const privacy = await readFile(path.join(outputDir, 'privacy', 'index.html'), 'utf8');
   assert.match(privacy, /<link rel="canonical" href="https:\/\/runbridge\.dev\/privacy\/"/);

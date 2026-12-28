@@ -116,7 +116,7 @@ ${page.breadcrumbs ? `      ${page.breadcrumbs}\n` : ''}${page.hideTitle ? '' : 
     <div class="footer-inner">
       <p>© 2026 RunBridge. Independently developed and privacy focused.</p>
       <nav class="footer-links" aria-label="Footer navigation">
-        <a href="/terms.html">Terms</a><a href="/privacy">Privacy</a><a href="/compliance/">Compliance</a><a href="/guides/">Guides</a><a href="mailto:${siteConfig.supportEmail}">Support</a>
+        <a href="/terms.html">Terms</a><a href="/privacy/">Privacy</a><a href="/compliance/">Compliance</a><a href="/guides/">Guides</a><a href="mailto:${siteConfig.supportEmail}">Support</a>
       </nav>
     </div>
   </footer>
@@ -242,7 +242,7 @@ export function renderDocsIndex() {
 
 export function renderHomePage() {
   const h1 = 'Connect your treadmill to your Garmin';
-  const productName = 'RunBridge treadmill-to-Garmin bridge';
+  const productName = 'Assembled RunBridge';
   const customerReviews = [
     { author: 'Evan', date: '2026-08-22', body: 'Extremely easy to use, very helpful, blows away its competitors' },
     { author: 'Thilo', date: '2026-08-21', body: 'Works perfectly. Very easy installation.' },
@@ -265,17 +265,14 @@ export function renderHomePage() {
     },
   ];
   const faqItems = faqs.map((item) => `<div><dt>${escapeHtml(item.q)}</dt><dd>${escapeHtml(item.a)}</dd></div>`).join('');
-  const productOffers = [
-    { '@type': 'Offer', name: 'Assembled RunBridge', price: siteConfig.assembledPrice, priceCurrency: 'USD', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: siteConfig.assembledEtsyUrl },
-    { '@type': 'Offer', name: 'RunBridge DIY digital download', price: siteConfig.diyPrice, priceCurrency: 'USD', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: siteConfig.diyEtsyUrl },
-  ];
-  const productReviews = customerReviews.map((review) => ({ '@type': 'Review', author: { '@type': 'Person', name: review.author }, datePublished: review.date, reviewBody: review.body, reviewRating: { '@type': 'Rating', ratingValue: 5, bestRating: 5, worstRating: 1 } }));
-  const productAggregateRating = {
-    '@type': 'AggregateRating',
-    ratingValue: 5,
-    bestRating: 5,
-    worstRating: 1,
-    reviewCount: productReviews.length,
+  const assembledOffer = {
+    '@type': 'Offer',
+    name: productName,
+    price: siteConfig.assembledPrice,
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    itemCondition: 'https://schema.org/NewCondition',
+    url: siteConfig.assembledEtsyUrl,
   };
   const body = `<section class="hero-landing">
       <div><p class="eyebrow">Treadmill data on Garmin</p><h1>${h1}</h1>
@@ -312,14 +309,30 @@ export function renderHomePage() {
     description: 'Send treadmill-reported speed and distance from a compatible Bluetooth FTMS treadmill to Garmin. Check compatibility before buying RunBridge.',
     h1, hideTitle: true, mainClass: 'home-shell', body,
     schema: [
-      { '@context': 'https://schema.org', '@type': 'Organization', name: 'RunBridge', url: siteConfig.origin, email: siteConfig.contactEmail },
-      { '@context': 'https://schema.org', '@type': 'Product', name: productName, description: 'Hardware bridge that relays compatible treadmill-reported FTMS speed and distance to Garmin as a running sensor.', image: `${siteConfig.origin}${siteConfig.socialImage}`, brand: { '@type': 'Brand', name: 'RunBridge' }, offers: productOffers, aggregateRating: productAggregateRating, review: productReviews },
+      { '@context': 'https://schema.org', '@type': 'Organization', name: siteConfig.name, url: siteConfig.origin, logo: `${siteConfig.origin}/Docs/runbridge-logo-128.png`, email: siteConfig.contactEmail, sameAs: [siteConfig.etsyUrl] },
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: siteConfig.name, url: siteConfig.origin },
+      { '@context': 'https://schema.org', '@type': 'Product', name: productName, description: 'Hardware bridge that relays compatible treadmill-reported FTMS speed and distance to Garmin as a running sensor.', image: `${siteConfig.origin}${siteConfig.socialImage}`, brand: { '@type': 'Brand', name: siteConfig.name }, offers: [assembledOffer] },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
     ],
   });
 }
 
-export function renderLegacyDocsPage() {
+export function renderGuideRedirect(route) {
+  const target = canonicalUrl(route);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RunBridge guide moved</title>
+  <link rel="canonical" href="${target}">
+  <meta http-equiv="refresh" content="0; url=${target}">
+</head>
+<body><a href="${route}">Go to the current RunBridge guide</a></body>
+</html>
+`;
+}
+
+export function renderLegacyDocsPage(routes) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -331,7 +344,7 @@ export function renderLegacyDocsPage() {
   <link rel="canonical" href="https://runbridge.dev/guides/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="${stylesheet}">
-  <script>(function(){var k=new URLSearchParams(location.search).get('page');var routes={'QuickStart':'/guides/quick-start/','Troubleshooting':'/guides/troubleshooting/','Compatibility':'/guides/check-compatibility/','LED-States':'/guides/led-states/','Support-and-Policies':'/guides/support-and-policies/'};if(k&&routes[k])location.replace(routes[k]);}());</script>
+  <script>(function(){var k=new URLSearchParams(location.search).get('page');var routes=${JSON.stringify(routes)};if(Object.hasOwn(routes,k))location.replace(routes[k]);}());</script>
 </head>
 <body class="content-page">
   <main id="main-content">
