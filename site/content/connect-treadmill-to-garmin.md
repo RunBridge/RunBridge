@@ -1,4 +1,4 @@
-Most Bluetooth treadmills that share workout data with other apps use the Fitness Machine Service (FTMS). Garmin watches generally look for a running sensor such as a foot pod, so the two usually won’t pair directly. A bridge like RunBridge translates the treadmill’s FTMS data into the running sensor signals a compatible watch expects.
+Many Bluetooth treadmills that share workout data with other apps use the Fitness Machine Service (FTMS). Garmin watches generally look for a running sensor such as a foot pod, so the two usually won’t pair directly. A bridge like RunBridge translates the treadmill’s FTMS data into the running sensor signals a compatible watch expects.
 
 {{CONNECTION_DIAGRAM}}
 

@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://runbridge.dev/</loc></url>
-  <url><loc>https://runbridge.dev/compatibility/</loc></url>
+  <url><loc>https://runbridge.dev/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/compatibility/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://runbridge.dev/guides/</loc></url>
-  <url><loc>https://runbridge.dev/garmin-treadmill-accuracy/</loc></url>
-  <url><loc>https://runbridge.dev/connect-treadmill-to-garmin/</loc></url>
-  <url><loc>https://runbridge.dev/runna-garmin-treadmill/</loc></url>
-  <url><loc>https://runbridge.dev/garmin-treadmill-foot-pod/</loc></url>
-  <url><loc>https://runbridge.dev/runbridge-companion/</loc></url>
-  <url><loc>https://runbridge.dev/guides/quick-start/</loc></url>
-  <url><loc>https://runbridge.dev/guides/troubleshooting/</loc></url>
-  <url><loc>https://runbridge.dev/guides/check-compatibility/</loc></url>
+  <url><loc>https://runbridge.dev/garmin-treadmill-guides/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/about/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/garmin-treadmill-accuracy/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/connect-treadmill-to-garmin/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/runna-garmin-treadmill/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/garmin-treadmill-foot-pod/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/runbridge-companion/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://runbridge.dev/guides/quick-start/</loc><lastmod>2026-09-30</lastmod></url>
+  <url><loc>https://runbridge.dev/guides/troubleshooting/</loc><lastmod>2026-09-30</lastmod></url>
+  <url><loc>https://runbridge.dev/guides/check-compatibility/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://runbridge.dev/guides/led-states/</loc></url>
   <url><loc>https://runbridge.dev/guides/support-and-policies/</loc></url>
   <url><loc>https://runbridge.dev/updater.html</loc></url>

@@ -1,6 +1,6 @@
 import { canonicalUrl, siteConfig } from './config.mjs';
 
-const stylesheet = '/style.css?v=20261228-3';
+const stylesheet = '/style.css?v=20261228-4';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -64,6 +64,14 @@ export function makeBreadcrumbSchema(items) {
   return breadcrumbSchema(items);
 }
 
+function articleByline(page) {
+  const date = page.modified ?? page.published;
+  if (page.kind !== 'article' || !date) return '';
+  const label = page.modified ? 'Updated' : 'Published';
+  const formatted = new Date(date).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+  return `<p class="byline">By RunBridge · ${label} <time datetime="${date}">${formatted}</time></p>\n      `;
+}
+
 export function renderPage(page) {
   const canonical = canonicalUrl(page.route);
   const socialImage = new URL(page.socialImage ?? siteConfig.socialImage, siteConfig.origin).href;
@@ -109,14 +117,14 @@ export function renderPage(page) {
   <main id="main-content">
     <div class="${escapeHtml(page.mainClass ?? 'page-shell')}">
 ${page.breadcrumbs ? `      ${page.breadcrumbs}\n` : ''}${page.hideTitle ? '' : `      <h1>${escapeHtml(page.h1)}</h1>\n`}
-      ${page.body}
+      ${articleByline(page)}${page.body}
     </div>
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
       <p>© 2026 RunBridge. Independently developed and privacy focused.</p>
       <nav class="footer-links" aria-label="Footer navigation">
-        <a href="/terms.html">Terms</a><a href="/privacy/">Privacy</a><a href="/compliance/">Compliance</a><a href="/guides/">Guides</a><a href="mailto:${siteConfig.supportEmail}">Support</a>
+        <a href="/terms.html">Terms</a><a href="/privacy/">Privacy</a><a href="/compliance/">Compliance</a><a href="/about/">About</a><a href="/guides/">Support guides</a><a href="mailto:${siteConfig.supportEmail}">Email support</a>
       </nav>
     </div>
   </footer>
@@ -315,7 +323,16 @@ export function renderHomePage() {
         </article>
       </div>
     </section>
-    <section><h2>Learn before you choose</h2><div class="resource-grid"><article><h3><a href="/garmin-treadmill-accuracy/">Garmin treadmill accuracy</a></h3><p>Why pace and distance differ, and where calibration helps.</p></article><article><h3><a href="/runna-garmin-treadmill/">Runna, Garmin and treadmill workouts</a></h3><p>What structured indoor workouts reveal about live pace.</p></article><article><h3><a href="/garmin-treadmill-foot-pod/">Foot pod alternatives</a></h3><p>Compare the main measurement approaches honestly.</p></article></div></section>
+    <section>
+      <h2>Learn before you choose</h2>
+      <div class="resource-grid">
+        <article><h3><a href="/garmin-treadmill-accuracy/">Garmin treadmill accuracy</a></h3><p>Why pace and distance differ, and where calibration helps.</p></article>
+        <article><h3><a href="/connect-treadmill-to-garmin/">Connect a treadmill to Garmin</a></h3><p>What to check when the watch cannot find the treadmill.</p></article>
+        <article><h3><a href="/runna-garmin-treadmill/">Runna, Garmin and treadmill workouts</a></h3><p>What structured indoor workouts reveal about live pace.</p></article>
+        <article><h3><a href="/garmin-treadmill-foot-pod/">Foot pod alternatives</a></h3><p>Compare sensors that track the runner, the belt or the console.</p></article>
+      </div>
+      <p><a class="text-link" href="/garmin-treadmill-guides/">All Garmin treadmill guides</a></p>
+    </section>
     <section class="faq-section"><h2>Common questions</h2><dl class="faq-list">${faqItems}</dl></section>`;
   return renderPage({
     route: '/', title: 'RunBridge: Treadmill Speed and Distance on Garmin',

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 
 import { canonicalUrl, routeToFile, siteConfig } from '../site/config.mjs';
-import { contentPages, publicRoutes } from '../site/pages.mjs';
+import { contentPages, publicPages, publicRoutes } from '../site/pages.mjs';
 import {
   makeBreadcrumbSchema,
   renderBreadcrumbs,
@@ -37,11 +37,17 @@ function withoutFirstMarkdownHeading(source) {
 }
 
 function pageSchema(page) {
+  const types = {
+    article: 'Article', software: 'SoftwareApplication', documentation: 'TechArticle',
+    collection: 'CollectionPage', about: 'AboutPage',
+  };
   const base = {
     '@context': 'https://schema.org',
-    '@type': page.kind === 'article' ? 'Article' : page.kind === 'software' ? 'SoftwareApplication' : 'TechArticle',
+    '@type': types[page.kind],
     name: page.h1,
     headline: page.h1,
+    datePublished: page.published,
+    dateModified: page.modified,
     description: page.description,
     url: canonicalUrl(page.route),
     author: { '@type': 'Organization', name: 'RunBridge', url: siteConfig.origin },
@@ -58,6 +64,12 @@ function pageSchema(page) {
     base.image = new URL(page.socialImage ?? siteConfig.socialImage, siteConfig.origin).href;
   }
   return base;
+}
+
+function sitemapEntry(route) {
+  const page = publicPages.find((item) => item.route === route);
+  const date = page?.modified ?? page?.published;
+  return `  <url><loc>${canonicalUrl(route)}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`;
 }
 
 async function writeRoute(outputDir, route, html) {
@@ -94,6 +106,7 @@ export async function buildSite({ outputDir = projectRoot } = {}) {
     const bodyHtml = marked.parse(interpolate(withoutFirstMarkdownHeading(raw)), { gfm: true });
     const crumbs = [
       { label: 'Home', href: '/' },
+      ...(page.kind === 'article' ? [{ label: 'Garmin treadmill guides', href: '/garmin-treadmill-guides/' }] : []),
       ...(page.kind === 'documentation' ? [{ label: 'Guides', href: '/guides/' }] : []),
       { label: page.h1, href: page.route },
     ];
@@ -121,7 +134,7 @@ export async function buildSite({ outputDir = projectRoot } = {}) {
 
   const legacyRoutes = ['/updater.html', '/extractor.html', '/analyzer.html', '/terms.html', '/privacy/', '/compliance/', '/compliance/declaration/', '/compliance/regulatory/'];
   const sitemapRoutes = [...new Set([...publicRoutes, ...legacyRoutes])];
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes.map((route) => `  <url><loc>${canonicalUrl(route).replace(/\/$/, route.endsWith('.html') ? '' : '/')}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes.map(sitemapEntry).join('\n')}\n</urlset>\n`;
   await writeFile(path.join(outputDir, 'sitemap.xml'), sitemap, 'utf8');
   await writeFile(path.join(outputDir, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://runbridge.dev/sitemap.xml\n', 'utf8');
 

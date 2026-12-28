@@ -15,9 +15,9 @@ export const siteConfig = Object.freeze({
   socialImage: '/Docs/runbridge-front.jpg',
   navigation: [
     { href: '/compatibility/', label: 'Compatibility' },
-    { href: '/runbridge-companion/', label: 'Companion' },
-    { href: '/garmin-treadmill-accuracy/', label: 'Garmin Guides' },
-    { href: '/guides/', label: 'Guides' },
+    { href: '/runbridge-companion/', label: 'Companion app' },
+    { href: '/garmin-treadmill-guides/', label: 'Learn' },
+    { href: '/guides/', label: 'Support' },
     { href: '/#get-runbridge', label: 'Get RunBridge' },
   ],
 });

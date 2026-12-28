@@ -948,6 +948,7 @@ footer {
 .home-shell > .hero-landing { margin-top: 1rem; }
 .home-shell > section > p:not(.eyebrow) { font-size: 1rem; }
 .article-shell { max-width: 780px; }
+.byline { color: var(--text-muted); font-size: 0.9rem; }
 .doc-shell { max-width: 860px; }
 .doc-shell :target { scroll-margin-top: 6rem; }
 
@@ -992,7 +993,9 @@ footer {
   gap: 1rem;
 }
 
-.resource-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 801px) {
+  .page-shell .resource-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .problem-section > div, .product-grid article, .resource-grid article, .review-section {
   padding: 1.25rem;
   border: 1px solid var(--border-subtle);
@@ -1065,6 +1068,9 @@ footer {
 .store-buttons, .doc-next { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
 .doc-next { padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); }
 .table-scroll { overflow-x: auto; }
+.sensor-comparison { min-width: 43rem; table-layout: fixed; }
+.sensor-comparison caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+.sensor-comparison th:first-child { position: sticky; left: 0; width: 7rem; background: var(--card-bg); }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.75rem; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
 th { color: #e2e8f0; }
@@ -1090,6 +1096,11 @@ th { color: #e2e8f0; }
 .legal-summary { margin: 1.5rem 0; padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--card-bg); }
 .legal-summary h2 { margin-top: 0; padding-bottom: 0; border-bottom: 0; font-size: 1.1rem; }
 .legal-nav { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); font-size: 0.9rem; }
+
+@media (min-width: 801px) and (max-width: 900px) {
+  .nav-links { gap: 0.25rem; }
+  .nav-links a { padding-inline: 0.35rem; }
+}
 
 @media (max-width: 800px) {
   .site-header { position: relative; }

@@ -132,18 +132,29 @@ test('compatibility starts with Companion and keeps every report in a closed dis
   assert.doesNotMatch(hub, /Kayoba/i);
 });
 
-test('generated and hand-written site headers share both navigation menus', async () => {
+test('generated and hand-written pages share both menus and the standard footer', async () => {
   const normalize = (html) => html.replace(/>\s+</g, '><');
   const header = normalize(renderHeader());
+  assert.deepEqual(siteConfig.navigation.map(({ label, href }) => [label, href]), [
+    ['Compatibility', '/compatibility/'], ['Companion app', '/runbridge-companion/'],
+    ['Learn', '/garmin-treadmill-guides/'], ['Support', '/guides/'], ['Get RunBridge', '/#get-runbridge'],
+  ]);
   const links = siteConfig.navigation.map(({ href, label }) => `<a href="${href}">${label}</a>`).join('');
   assert.ok(header.includes(`<nav class="nav-links" aria-label="Primary navigation">${links}</nav>`));
   assert.ok(header.includes(`<details class="nav-menu"><summary>Menu</summary><nav aria-label="Mobile navigation">${links}</nav></details>`));
   const home = normalize(renderHomePage());
   assert.ok(home.includes(header));
+  const footer = home.match(/<footer class="site-footer">.*?<\/footer>/s)[0];
+  assert.match(footer, /href="\/about\/">About<\/a>/);
+  assert.match(footer, /href="\/guides\/">Support guides<\/a>/);
+  assert.match(footer, /href="mailto:support@runbridge\.dev">Email support<\/a>/);
   const stylesheet = home.match(/href="\/style\.css\?v=[^"]+"/)[0];
   for (const file of ['privacy/index.html', 'terms.html', 'compliance/index.html', 'updater.html', 'extractor.html', 'analyzer.html']) {
     const html = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.ok(normalize(html).includes(header), `Shared header missing from ${file}`);
+    if (file === 'privacy/index.html' || file === 'terms.html') {
+      assert.ok(normalize(html).includes(footer), file);
+    }
     assert.ok(html.includes(stylesheet), `Stylesheet version differs in ${file}`);
   }
 });
@@ -210,7 +221,7 @@ test('homepage purchase choices link to both configured Etsy listings', () => {
   assert.ok(html.includes(`href="${etsyUrl}#reviews"`), 'reviews link uses etsyUrl');
 });
 
-test('generated pages use the RunBridge Etsy shop without review markup or obsolete DIY wording', async () => {
+test('built HTML uses the RunBridge Etsy shop and contains no analytics scripts', async () => {
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-etsy-test-'));
   await buildSite({ outputDir });
@@ -230,6 +241,10 @@ test('generated pages use the RunBridge Etsy shop without review markup or obsol
   const urls = [];
   for (const file of await htmlFiles(outputDir)) {
     const html = await readFile(file, 'utf8');
+    assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=|googletagmanager|google-analytics|gtag\(|plausible\.io|umami\.is|matomo|sendBeacon\(/i, file);
+    if (!['docs.html', 'updater.html', 'extractor.html', 'analyzer.html', 'compliance/index.html'].includes(path.relative(outputDir, file).replaceAll(path.sep, '/'))) {
+      assert.doesNotMatch(html, /<script\b(?! type="application\/ld\+json">)/i, file);
+    }
     for (const block of jsonLdBlocks(html)) {
       assert.doesNotMatch(JSON.stringify(block), /"(?:review|aggregateRating|reviewRating|rating|@id)"/i, file);
     }
@@ -356,9 +371,19 @@ test('discovery pages have one intact purchase panel in main and guides have non
     assert.ok(panel[1].includes('href="/compatibility/">Check compatibility</a>'), route);
     assert.ok(panel[1].includes(`href="${siteConfig.assembledEtsyUrl}">Get RunBridge on Etsy, $${siteConfig.assembledPrice}</a>`), route);
     if (route === '/connect-treadmill-to-garmin/') {
+      assert.match(main, /<p>Many Bluetooth treadmills that share/);
       assert.equal(html.match(/<h1\b/g)?.length, 1);
       assert.match(main.slice(0, panel.index), /<figure class="connection-diagram">[\s\S]*Bluetooth FTMS[\s\S]*RunBridge[\s\S]*Garmin watch[\s\S]*<figcaption>[^<]*independently\.<\/figcaption>\s*<\/figure>/);
       assert.match(main.slice(panel.index), /<ol>\s*<li>[\s\S]*Indoor Run[\s\S]*solid green LED[\s\S]*<\/ol>/);
+    }
+    if (route === '/garmin-treadmill-foot-pod/') {
+      const table = main.match(/<div class="table-scroll"[^>]*tabindex="0">[\s\S]*?<\/table>/)[0];
+      assert.match(main.slice(0, main.indexOf(table)), /<p id="sensor-options"><strong>Four ways to track treadmill pace and distance<\/strong><\/p>/);
+      assert.match(table, /<table\b[^>]*aria-labelledby="sensor-options"/);
+      assert.equal(table.match(/<th scope="col">/g).length, 5);
+      assert.equal(table.match(/<th scope="row">/g).length, 4);
+      assert.match(main, /href="https:\/\/npe\.fit\/products\/runn"/);
+      assert.match(main, /Skip RunBridge[\s\S]*independent belt measurement[\s\S]*incline/);
     }
     if (route === '/runbridge-companion/') {
       assert.ok(main.slice(0, panel.index).includes('Not Compatible'));
@@ -375,6 +400,8 @@ test('discovery pages have one intact purchase panel in main and guides have non
 test('public route manifest covers the acquisition funnel and crawlable documentation', () => {
   const requiredRoutes = [
     '/',
+    '/about/',
+    '/garmin-treadmill-guides/',
     '/compatibility/',
     '/runbridge-companion/',
     '/garmin-treadmill-accuracy/',
@@ -421,7 +448,38 @@ test('Jekyll excludes only sources and tools, preserving public files and Docs a
   }
 });
 
-test('all sitemap routes have unique metadata and indexable self canonicals', async () => {
+test('Learn and About have inbound links and direct readers to the right resources', async () => {
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-learn-test-'));
+  await buildSite({ outputDir });
+  const home = await readFile(path.join(outputDir, 'index.html'), 'utf8');
+  const learn = home.match(/<h2>Learn before you choose<\/h2>[\s\S]*?<\/section>/)[0];
+  assert.ok(learn.includes('href="/garmin-treadmill-guides/"'));
+  assert.ok(learn.includes('href="/connect-treadmill-to-garmin/"'));
+  assert.ok(home.includes('href="/about/"'));
+  for (const [route, links] of [
+    ['/garmin-treadmill-guides/', [
+      '/garmin-treadmill-accuracy/', '/connect-treadmill-to-garmin/', '/compatibility/',
+      '/garmin-treadmill-foot-pod/', '/runna-garmin-treadmill/', '/runbridge-companion/', '/guides/',
+    ]],
+    ['/about/', ['/privacy/', '/terms.html', '/compliance/', '/guides/', 'mailto:support@runbridge.dev']],
+  ]) {
+    const html = await readFile(path.join(outputDir, routeToFile(route)), 'utf8');
+    const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
+    for (const href of links) assert.ok(main.includes(`href="${href}"`), `${route} should link to ${href}`);
+    if (route === '/about/') {
+      assert.match(main, /assembled and function-checked in small batches in the USA\. They ship from Seymour, Indiana\./);
+    }
+  }
+});
+
+test('publication-only articles show the original date without claiming an update', () => {
+  const page = contentPages.find((item) => item.kind === 'article');
+  const html = renderPage({ ...page, modified: undefined, body: '' });
+  assert.ok(html.includes('By RunBridge · Published <time datetime="2026-08-29">August 29, 2026</time>'));
+});
+
+test('sitemap routes retain unique metadata, self canonicals and recorded editorial dates', async () => {
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-metadata-test-'));
   const { routes } = await buildSite({ outputDir });
@@ -429,8 +487,22 @@ test('all sitemap routes have unique metadata and indexable self canonicals', as
   const descriptions = new Set();
   const sitemap = await readFile(path.join(outputDir, 'sitemap.xml'), 'utf8');
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]), routes.map(canonicalUrl));
+  for (const legacy of ['/updater.html', '/extractor.html', '/analyzer.html', '/terms.html', '/privacy/',
+    '/compliance/', '/compliance/declaration/', '/compliance/regulatory/']) {
+    assert.ok(routes.includes(legacy), legacy);
+  }
+  const septemberUpdates = new Set(['/guides/quick-start/', '/guides/troubleshooting/']);
+  const decemberUpdates = new Set([
+    '/', '/compatibility/', '/about/', '/garmin-treadmill-guides/', '/runbridge-companion/',
+    '/garmin-treadmill-accuracy/', '/connect-treadmill-to-garmin/', '/garmin-treadmill-foot-pod/',
+    '/runna-garmin-treadmill/', '/guides/check-compatibility/',
+  ]);
   for (const route of routes) {
     const html = await readFile(path.join(outputDir, routeToFile(route)), 'utf8');
+    assert.equal(html.match(/<h1\b/g)?.length, 1, route);
+    const date = septemberUpdates.has(route) ? '2026-09-30' : decemberUpdates.has(route) ? '2026-12-28' : undefined;
+    const lastmod = date ? `<lastmod>${date}</lastmod>` : '';
+    assert.ok(sitemap.includes(`<url><loc>${canonicalUrl(route)}</loc>${lastmod}</url>`), route);
     for (const [pattern, seen] of [
       [/<title>([^<]+)<\/title>/g, titles],
       [/<meta name="description" content="([^"]+)"/g, descriptions],
@@ -446,9 +518,20 @@ test('all sitemap routes have unique metadata and indexable self canonicals', as
 
     const page = contentPages.find((item) => item.route === route);
     if (!page) continue;
-    const type = { article: 'Article', documentation: 'TechArticle', software: 'SoftwareApplication' }[page.kind];
+    const type = { article: 'Article', documentation: 'TechArticle', software: 'SoftwareApplication', collection: 'CollectionPage', about: 'AboutPage' }[page.kind];
     const entity = jsonLdBlocks(html).find((block) => block['@type'] === type);
     assert.equal(entity.url, canonicalUrl(route));
+    assert.equal(entity.datePublished, page.published, route);
+    assert.equal(entity.dateModified, page.modified, route);
+    if (page.kind === 'documentation') assert.equal(entity.dateModified, date, route);
+    if (page.kind === 'article') {
+      assert.equal(entity.datePublished, '2026-08-29');
+      assert.equal(entity.dateModified, '2026-12-28');
+      assert.ok(html.includes(`By RunBridge · Updated <time datetime="${entity.dateModified}">December 28, 2026</time>`), route);
+      const crumbs = jsonLdBlocks(html).find((block) => block['@type'] === 'BreadcrumbList').itemListElement;
+      assert.deepEqual(crumbs.map((crumb) => crumb.item), ['/', '/garmin-treadmill-guides/', route].map(canonicalUrl));
+      assert.ok(html.includes(`<li><a href="/">Home</a></li><li><a href="/garmin-treadmill-guides/">Garmin treadmill guides</a></li><li aria-current="page">${escapeHtml(page.h1)}</li>`));
+    }
     if (type !== 'SoftwareApplication') {
       assert.equal(entity.mainEntityOfPage, entity.url);
       assert.equal(entity.image, new URL(page.socialImage ?? siteConfig.socialImage, siteConfig.origin).href);

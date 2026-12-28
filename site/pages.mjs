@@ -1,7 +1,27 @@
 export const contentPages = Object.freeze([
   {
+    route: '/garmin-treadmill-guides/',
+    kind: 'collection',
+    published: '2026-12-28',
+    title: 'Garmin Treadmill Guides: Pace, Distance and Pairing | RunBridge',
+    description: 'Find help with Garmin indoor pace, treadmill pairing, sensor choices and Runna workouts, or learn how to test your treadmill before buying.',
+    h1: 'Garmin treadmill guides',
+    source: 'site/content/garmin-treadmill-guides.md',
+  },
+  {
+    route: '/about/',
+    kind: 'about',
+    published: '2026-12-28',
+    title: 'About RunBridge: Independent Treadmill-to-Garmin Bridge',
+    description: 'Learn how RunBridge was developed, where devices are assembled and checked, how workout data is handled and how to contact support.',
+    h1: 'About RunBridge',
+    source: 'site/content/about.md',
+  },
+  {
     route: '/garmin-treadmill-accuracy/',
     kind: 'article',
+    published: '2026-08-29',
+    modified: '2026-12-28',
     title: 'Garmin Treadmill Pace or Distance Wrong? What to Do | RunBridge',
     description: 'Why Garmin treadmill pace and distance can be wrong, when calibration helps, why intervals are difficult, and ways to improve indoor run data.',
     h1: 'Why Garmin treadmill pace and distance can be wrong',
@@ -10,6 +30,8 @@ export const contentPages = Object.freeze([
   {
     route: '/connect-treadmill-to-garmin/',
     kind: 'article',
+    published: '2026-08-29',
+    modified: '2026-12-28',
     title: 'How to Connect a Bluetooth Treadmill to Garmin | RunBridge',
     description: 'Learn how FTMS treadmills report workout data, why Garmin watches may not read it directly, and how RunBridge connects compatible treadmills.',
     h1: 'How to connect a Bluetooth treadmill to Garmin',
@@ -18,6 +40,8 @@ export const contentPages = Object.freeze([
   {
     route: '/runna-garmin-treadmill/',
     kind: 'article',
+    published: '2026-08-29',
+    modified: '2026-12-28',
     title: 'Runna, Garmin and Treadmill Accuracy | RunBridge',
     description: 'Understand treadmill pace tracking during Runna workouts on Garmin and how independent RunBridge can relay compatible treadmill data.',
     h1: 'Runna workouts, Garmin and treadmill accuracy',
@@ -26,6 +50,8 @@ export const contentPages = Object.freeze([
   {
     route: '/garmin-treadmill-foot-pod/',
     kind: 'article',
+    published: '2026-08-29',
+    modified: '2026-12-28',
     title: 'Garmin Treadmill Foot Pod Alternatives Compared | RunBridge',
     description: 'Compare Garmin wrist estimates, calibration, running foot pods, treadmill sensors and an FTMS bridge for more useful treadmill pace data.',
     h1: 'Garmin treadmill foot pod alternatives',
@@ -34,6 +60,7 @@ export const contentPages = Object.freeze([
   {
     route: '/runbridge-companion/',
     kind: 'software',
+    modified: '2026-12-28',
     title: 'RunBridge Companion: Test Treadmill Compatibility | RunBridge',
     description: 'Use the free RunBridge Companion app to scan for FTMS treadmills, inspect live data and check likely RunBridge compatibility before buying.',
     h1: 'Test your treadmill with RunBridge Companion',
@@ -41,14 +68,17 @@ export const contentPages = Object.freeze([
   },
   {
     route: '/guides/quick-start/', kind: 'documentation', title: 'RunBridge Quick Start Guide',
+    modified: '2026-09-30',
     description: 'Set up RunBridge with a compatible FTMS treadmill and pair it to your Garmin watch.', h1: 'RunBridge quick start', source: 'Docs/QuickStart.md',
   },
   {
     route: '/guides/troubleshooting/', kind: 'documentation', title: 'RunBridge Troubleshooting Guide',
+    modified: '2026-09-30',
     description: 'Troubleshoot treadmill, RunBridge and Garmin connections using status lights and focused checks.', h1: 'RunBridge troubleshooting', source: 'Docs/Troubleshooting.md',
   },
   {
     route: '/guides/check-compatibility/', kind: 'documentation', title: 'Check Treadmill Compatibility with RunBridge',
+    modified: '2026-12-28',
     description: 'Check whether a treadmill exposes the Bluetooth FTMS data RunBridge needs before purchasing.', h1: 'Check treadmill compatibility', source: 'Docs/Compatibility.md',
   },
   {
@@ -61,9 +91,11 @@ export const contentPages = Object.freeze([
   },
 ]);
 
-export const publicRoutes = Object.freeze([
-  '/',
-  '/compatibility/',
-  '/guides/',
-  ...contentPages.map((page) => page.route),
+export const publicPages = Object.freeze([
+  { route: '/', modified: '2026-12-28' },
+  { route: '/compatibility/', modified: '2026-12-28' },
+  { route: '/guides/' },
+  ...contentPages,
 ]);
+
+export const publicRoutes = Object.freeze(publicPages.map((page) => page.route));
