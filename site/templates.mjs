@@ -1,5 +1,7 @@
 import { canonicalUrl, siteConfig } from './config.mjs';
 
+const stylesheet = '/style.css?v=20261228-1';
+
 export function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -14,10 +16,25 @@ function jsonLd(schema) {
   return blocks.map((item) => `<script type="application/ld+json">${JSON.stringify(item)}</script>`).join('\n  ');
 }
 
-function navigation() {
-  return siteConfig.navigation
-    .map((item) => `<a href="${item.href}">${escapeHtml(item.label)}</a>`)
-    .join('\n        ');
+export function renderHeader() {
+  const links = siteConfig.navigation.map((item) => `<a href="${item.href}">${escapeHtml(item.label)}</a>`);
+  return `<header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="/" aria-label="RunBridge home">
+        <img src="/Docs/runbridge-logo-128.png" alt="" class="logo-img" width="30" height="30">
+        <span>RunBridge<small>Treadmill → Garmin bridge</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        ${links.join('\n        ')}
+      </nav>
+      <details class="nav-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          ${links.join('\n          ')}
+        </nav>
+      </details>
+    </div>
+  </header>`;
 }
 
 export function renderBreadcrumbs(items) {
@@ -83,22 +100,12 @@ export function renderPage(page) {
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/Docs/runbridge-logo-128.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20260830-2">
+  <link rel="stylesheet" href="${stylesheet}">
   ${jsonLd(schema)}
 </head>
 <body class="${escapeHtml(page.bodyClass ?? 'content-page')}">
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="site-header">
-    <div class="nav-inner">
-      <a class="logo" href="/" aria-label="RunBridge home">
-        <img src="/Docs/runbridge-logo-128.png" alt="" class="logo-img" width="30" height="30">
-        <span>RunBridge<small>Treadmill → Garmin bridge</small></span>
-      </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        ${navigation()}
-      </nav>
-    </div>
-  </header>
+  ${renderHeader()}
   <main id="main-content">
     <div class="${escapeHtml(page.mainClass ?? 'page-shell')}">
 ${page.breadcrumbs ? `      ${page.breadcrumbs}\n` : ''}${page.hideTitle ? '' : `      <h1>${escapeHtml(page.h1)}</h1>\n`}
@@ -239,12 +246,13 @@ export function renderDocsIndex() {
 }
 
 export function renderHomePage() {
+  const h1 = 'Connect your treadmill to your Garmin';
   const productName = 'RunBridge treadmill-to-Garmin bridge';
   const customerReviews = [
     { author: 'Evan', date: '2026-08-22', body: 'Extremely easy to use, very helpful, blows away its competitors' },
     { author: 'Thilo', date: '2026-08-21', body: 'Works perfectly. Very easy installation.' },
     { author: 'Solvej', date: '2026-06-29', body: "Everything worked (therefore didn't need customer service), thanks!" },
-    { author: 'Rhys Jacob', date: '2026-02-17', body: 'This is exactly what I needed and the seller could not have been more accommodating. I can finally run on my treadmill and have my garmin know exactly how far I went!' },
+    { author: 'Rhys', date: '2026-02-17', body: 'This is exactly what I needed and the seller could not have been more accommodating. I can finally run on my treadmill and have my garmin know exactly how far I went!' },
   ];
   const reviewCards = customerReviews.map((review) => `<figure class="customer-review"><blockquote>“${escapeHtml(review.body)}”</blockquote><figcaption><strong>${escapeHtml(review.author)}</strong><span>5-star Etsy review · <time datetime="${review.date}">${review.date}</time></span></figcaption></figure>`).join('');
   const faqs = [
@@ -264,7 +272,7 @@ export function renderHomePage() {
   const faqItems = faqs.map((item) => `<div><dt>${escapeHtml(item.q)}</dt><dd>${escapeHtml(item.a)}</dd></div>`).join('');
   const productOffers = [
     { '@type': 'Offer', name: 'Assembled RunBridge', price: siteConfig.assembledPrice, priceCurrency: 'USD', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: siteConfig.assembledEtsyUrl },
-    { '@type': 'Offer', name: 'RunBridge DIY kit', price: siteConfig.diyPrice, priceCurrency: 'USD', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: siteConfig.diyEtsyUrl },
+    { '@type': 'Offer', name: 'RunBridge DIY digital download', price: siteConfig.diyPrice, priceCurrency: 'USD', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: siteConfig.diyEtsyUrl },
   ];
   const productReviews = customerReviews.map((review) => ({ '@type': 'Review', author: { '@type': 'Person', name: review.author }, datePublished: review.date, reviewBody: review.body, reviewRating: { '@type': 'Rating', ratingValue: 5, bestRating: 5, worstRating: 1 } }));
   const productAggregateRating = {
@@ -275,25 +283,39 @@ export function renderHomePage() {
     reviewCount: productReviews.length,
   };
   const body = `<section class="hero-landing">
-      <div><p class="eyebrow">Treadmill data on Garmin</p><h1>Your treadmill already knows its speed. Let your Garmin know it too.</h1>
-      <p class="hero-copy">RunBridge relays treadmill-reported speed and distance from compatible Bluetooth FTMS treadmills to Garmin as a familiar running sensor—without a subscription, cloud account or phone during the workout.</p>
-      <div class="button-row"><a class="btn btn-primary" href="/compatibility/">Check my treadmill</a><a class="btn btn-secondary" href="/runbridge-companion/">Test with Companion</a><a class="btn btn-ghost" href="#get-runbridge">Get RunBridge</a></div></div>
+      <div><p class="eyebrow">Treadmill data on Garmin</p><h1>${h1}</h1>
+      <p class="hero-copy">Send live treadmill-reported speed and distance from a compatible Bluetooth FTMS treadmill to your Garmin watch.</p>
+      <p>No subscription. No phone required during your workout. Check compatibility free before purchasing.</p>
+      <div class="button-row"><a class="btn btn-primary" href="/compatibility/">Check compatibility</a><a class="btn btn-secondary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy, $${siteConfig.assembledPrice}</a></div></div>
       <img src="/Docs/runbridge-front.webp" width="640" height="960" alt="Front and back views of the compact RunBridge device" fetchpriority="high">
     </section>
-    <section class="problem-section"><div><p class="eyebrow">The problem</p><h2>Indoor running asks Garmin to estimate</h2><p>Without GPS, wrist-based pace and distance can lag or disagree with the treadmill, especially through intervals and pace changes. Calibration can help, but it does not solve every live-pacing situation.</p><a class="text-link" href="/garmin-treadmill-accuracy/">Understand Garmin treadmill accuracy</a></div><div><p class="eyebrow">The bridge</p><h2>Use the treadmill's own reported workout data</h2><p>RunBridge translates compatible FTMS data into a running-sensor profile Garmin understands. It does not claim the treadmill's physical belt speed is perfectly calibrated.</p><a class="text-link" href="/connect-treadmill-to-garmin/">See how the connection works</a></div></section>
-    <section><p class="eyebrow">Check before buying</p><h2>Is your treadmill compatible?</h2><p>Check the compatibility list for your treadmill model, or test an unlisted model with the free RunBridge Companion app. Generic Bluetooth support is not enough; RunBridge needs usable FTMS workout data.</p><div class="button-row"><a class="btn btn-primary" href="/compatibility/">See compatible treadmills</a><a class="btn btn-secondary" href="/runbridge-companion/">Test with RunBridge Companion</a></div></section>
     <section class="trust-grid"><div><strong>Local Bluetooth</strong><span>No unnecessary cloud account</span></div><div><strong>No subscription</strong><span>Buy the hardware once</span></div><div><strong>Privacy focused</strong><span>Workout communication stays local</span></div><div><strong>Independently developed</strong><span>Focused support and documentation</span></div></section>
-    <section id="get-runbridge"><p class="eyebrow">Choose your build</p><h2>Get RunBridge</h2><div class="product-grid">
-      <article><h3>Assembled RunBridge</h3><p class="price">$${siteConfig.assembledPrice} USD</p><p>Ready-to-use hardware for runners who want the simplest path from a compatible treadmill to Garmin.</p><a class="btn btn-primary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy</a></article>
-      <article><h3>DIY kit</h3><p class="price">$${siteConfig.diyPrice} USD</p><p>For makers who want to assemble the documented RunBridge hardware themselves.</p><a class="btn btn-secondary" href="${siteConfig.diyEtsyUrl}">Buy the DIY kit on Etsy</a></article>
-    </div></section>
     <section class="review-section"><h2>What RunBridge customers say</h2><p>Recent feedback from the <a class="text-link" href="${siteConfig.etsyUrl}#reviews">RunBridge Etsy shop</a>.</p><div class="review-grid">${reviewCards}</div></section>
+    <section class="problem-section"><div><p class="eyebrow">The problem</p><h2>Indoor running asks Garmin to estimate</h2><p>Without GPS, wrist-based pace and distance can lag or disagree with the treadmill, especially through intervals and pace changes. Calibration can help, but it does not solve every live-pacing situation.</p><a class="text-link" href="/garmin-treadmill-accuracy/">Understand Garmin treadmill accuracy</a></div><div><p class="eyebrow">The bridge</p><h2>Your treadmill already knows its speed. Let your Garmin know it too.</h2><p>RunBridge translates compatible FTMS data into a running-sensor profile Garmin understands. It does not claim the treadmill's physical belt speed is perfectly calibrated.</p><a class="text-link" href="/connect-treadmill-to-garmin/">See how the connection works</a></div></section>
+    <section><p class="eyebrow">Check before buying</p><h2>Is your treadmill compatible?</h2><p>Test your own treadmill with the free RunBridge Companion app. It checks for live speed and distance data and tells you if RunBridge can calculate distance from speed. Bluetooth alone does not guarantee compatibility.</p><div class="button-row"><a class="btn btn-primary" href="/compatibility/">Check compatibility</a><a class="btn btn-secondary" href="/runbridge-companion/">Get RunBridge Companion</a></div></section>
+    <section id="get-runbridge"><h2>Get RunBridge</h2>
+      <p><a class="text-link" href="/compatibility/">Check compatibility</a> before buying either option.</p>
+      <div class="product-grid">
+        <article><h3>Assembled RunBridge</h3><p class="price">$${siteConfig.assembledPrice} USD</p>
+          <p>Ready to use. Each device is assembled and tested in the USA in small batches.</p>
+          <p>The box contains a pre-tested RunBridge device, an anti-static bag and a printed quick start guide.</p>
+          <p>USB cable and power supply are not included. Any standard 5V USB source works.</p>
+          <a class="btn btn-primary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy</a>
+        </article>
+        <article><h3>DIY digital download</h3><p class="price">$${siteConfig.diyPrice} USD</p>
+          <p>No hardware ships. You download one ZIP file.</p>
+          <p>The ZIP contains the RunBridge firmware (UF2), a step-by-step flashing guide, Garmin setup instructions, an LED status guide, troubleshooting tips and a personal-use license.</p>
+          <p>You supply a Seeed Studio XIAO nRF52840 (standard, non-Sense) and a USB-C cable.</p>
+          <a class="btn btn-secondary" href="${siteConfig.diyEtsyUrl}">Buy the DIY download on Etsy</a>
+        </article>
+      </div>
+    </section>
     <section><h2>Learn before you choose</h2><div class="resource-grid"><article><h3><a href="/garmin-treadmill-accuracy/">Garmin treadmill accuracy</a></h3><p>Why pace and distance differ, and where calibration helps.</p></article><article><h3><a href="/runna-garmin-treadmill/">Runna, Garmin and treadmill workouts</a></h3><p>What structured indoor workouts reveal about live pace.</p></article><article><h3><a href="/garmin-treadmill-foot-pod/">Foot pod alternatives</a></h3><p>Compare the main measurement approaches honestly.</p></article></div></section>
     <section class="faq-section"><h2>Common questions</h2><dl class="faq-list">${faqItems}</dl></section>`;
   return renderPage({
     route: '/', title: 'RunBridge: Treadmill Speed and Distance on Garmin',
     description: 'Send treadmill-reported speed and distance from a compatible Bluetooth FTMS treadmill to Garmin. Check compatibility before buying RunBridge.',
-    h1: 'Your treadmill already knows its speed. Let your Garmin know it too.', hideTitle: true, mainClass: 'home-shell', body,
+    h1, hideTitle: true, mainClass: 'home-shell', body,
     schema: [
       { '@context': 'https://schema.org', '@type': 'Organization', name: 'RunBridge', url: siteConfig.origin, email: siteConfig.contactEmail },
       { '@context': 'https://schema.org', '@type': 'Product', name: productName, description: 'Hardware bridge that relays compatible treadmill-reported FTMS speed and distance to Garmin as a running sensor.', image: `${siteConfig.origin}${siteConfig.socialImage}`, brand: { '@type': 'Brand', name: 'RunBridge' }, offers: productOffers, aggregateRating: productAggregateRating, review: productReviews },
@@ -313,7 +335,7 @@ export function renderLegacyDocsPage() {
   <meta name="description" content="Index of the current RunBridge setup, compatibility, troubleshooting, LED status and support guides.">
   <link rel="canonical" href="https://runbridge.dev/guides/">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/style.css?v=20260830-2">
+  <link rel="stylesheet" href="${stylesheet}">
   <script>(function(){var k=new URLSearchParams(location.search).get('page');var routes={'QuickStart':'/guides/quick-start/','Troubleshooting':'/guides/troubleshooting/','Compatibility':'/guides/check-compatibility/','LED-States':'/guides/led-states/','Support-and-Policies':'/guides/support-and-policies/'};if(k&&routes[k])location.replace(routes[k]);}());</script>
 </head>
 <body class="content-page">

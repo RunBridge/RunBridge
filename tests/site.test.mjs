@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 import { canonicalUrl, routeToFile, siteConfig } from '../site/config.mjs';
 import { publicRoutes } from '../site/pages.mjs';
-import { renderCompatibilityHub, renderHomePage, renderPage } from '../site/templates.mjs';
+import { renderCompatibilityHub, renderHeader, renderHomePage, renderPage } from '../site/templates.mjs';
 import { validateCompatibilityRecords, validateSite } from '../scripts/validate-site.mjs';
 
 function jsonLdBlocks(html) {
@@ -115,14 +115,40 @@ test('compatibility snapshot lists every treadmill on the hub', async () => {
   assert.doesNotMatch(hub, /Kayoba/i);
 });
 
+test('generated and hand-written site headers share both navigation menus', async () => {
+  const normalize = (html) => html.replace(/>\s+</g, '><');
+  const header = normalize(renderHeader());
+  const links = siteConfig.navigation.map(({ href, label }) => `<a href="${href}">${label}</a>`).join('');
+  assert.ok(header.includes(`<nav class="nav-links" aria-label="Primary navigation">${links}</nav>`));
+  assert.ok(header.includes(`<details class="nav-menu"><summary>Menu</summary><nav aria-label="Mobile navigation">${links}</nav></details>`));
+  const home = normalize(renderHomePage());
+  assert.ok(home.includes(header));
+  const stylesheet = home.match(/href="\/style\.css\?v=[^"]+"/)[0];
+  for (const file of ['privacy/index.html', 'terms.html', 'compliance/index.html', 'updater.html', 'extractor.html', 'analyzer.html']) {
+    const html = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    assert.ok(normalize(html).includes(header), `Shared header missing from ${file}`);
+    assert.ok(html.includes(stylesheet), `Stylesheet version differs in ${file}`);
+  }
+});
+
+test('homepage hero has one clear heading and two actions with the configured assembled price', () => {
+  const html = renderHomePage();
+  const hero = html.match(/<section class="hero-landing">([\s\S]*?)<\/section>/)[1];
+  assert.equal(html.match(/<h1\b/g).length, 1);
+  assert.match(hero, /<h1>Connect your treadmill to your Garmin<\/h1>/);
+  assert.equal(hero.match(/<a\b/g).length, 2);
+  assert.ok(hero.includes('class="btn btn-primary" href="/compatibility/">Check compatibility</a>'));
+  assert.ok(hero.includes(`class="btn btn-secondary" href="${siteConfig.assembledEtsyUrl}">Buy assembled on Etsy, $${siteConfig.assembledPrice}</a>`));
+});
+
 test('homepage renders four visible Etsy reviews mirrored by Product schema', () => {
   const html = renderHomePage();
   assert.equal((html.match(/class="customer-review"/g) ?? []).length, 4);
-  for (const reviewer of ['Rhys Jacob', 'Evan', 'Thilo', 'Solvej']) assert.match(html, new RegExp(reviewer));
+  for (const reviewer of ['Rhys', 'Evan', 'Thilo', 'Solvej']) assert.ok(html.includes(`<strong>${reviewer}</strong>`));
   const product = jsonLdBlocks(html).find((block) => block['@type'] === 'Product');
   assert.ok(Array.isArray(product.review));
   assert.equal(product.review.length, 4);
-  assert.deepEqual(product.review.map((review) => review.author.name), ['Evan', 'Thilo', 'Solvej', 'Rhys Jacob']);
+  assert.deepEqual(product.review.map((review) => review.author.name), ['Evan', 'Thilo', 'Solvej', 'Rhys']);
   // Multiple reviews must be summarised by an aggregateRating for Google rich results.
   assert.equal(product.aggregateRating['@type'], 'AggregateRating');
   assert.equal(product.aggregateRating.reviewCount, product.review.length);
@@ -136,17 +162,22 @@ test('homepage purchase choices link to the configured Etsy listings and match t
   const { assembledEtsyUrl, diyEtsyUrl, etsyUrl } = siteConfig;
 
   assert.notEqual(assembledEtsyUrl, diyEtsyUrl, 'assembled and DIY listings must be distinct');
-  assert.ok(html.includes(`href="${assembledEtsyUrl}"`), 'assembled purchase button links to assembledEtsyUrl');
-  assert.ok(html.includes(`href="${diyEtsyUrl}"`), 'DIY purchase button links to diyEtsyUrl');
+  const choices = html.match(/<section id="get-runbridge">([\s\S]*?)<\/section>/)[1];
+  const [assembled, diy] = choices.match(/<article>[\s\S]*?<\/article>/g);
+  assert.ok(assembled.includes('<h3>Assembled RunBridge</h3>'));
+  assert.ok(assembled.includes(`href="${assembledEtsyUrl}">Buy assembled on Etsy</a>`));
+  assert.ok(diy.includes('<h3>DIY digital download</h3>'));
+  assert.ok(diy.includes('No hardware ships.'));
+  assert.ok(diy.includes(`href="${diyEtsyUrl}">Buy the DIY download on Etsy</a>`));
   assert.ok(html.includes(`href="${etsyUrl}#reviews"`), 'reviews link uses etsyUrl');
 
   const product = jsonLdBlocks(html).find((block) => block['@type'] === 'Product');
   const offerUrlByName = Object.fromEntries(product.offers.map((offer) => [offer.name, offer.url]));
   assert.equal(offerUrlByName['Assembled RunBridge'], assembledEtsyUrl);
-  assert.equal(offerUrlByName['RunBridge DIY kit'], diyEtsyUrl);
+  assert.equal(offerUrlByName['RunBridge DIY digital download'], diyEtsyUrl);
 });
 
-test('every generated Etsy URL uses the RunBridge shop host', async () => {
+test('generated pages use the RunBridge Etsy shop and avoid obsolete DIY wording', async () => {
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-etsy-test-'));
   await buildSite({ outputDir });
@@ -166,6 +197,7 @@ test('every generated Etsy URL uses the RunBridge shop host', async () => {
   const urls = [];
   for (const file of await htmlFiles(outputDir)) {
     const html = await readFile(file, 'utf8');
+    assert.doesNotMatch(html, /\bDIY\s+kit\b/i, file);
     urls.push(...html.match(/https?:\/\/[^\s"'<>]*etsy\.com[^\s"'<>]*/gi) ?? []);
   }
   assert.ok(urls.length > 0, 'expected at least one Etsy URL in generated HTML');
