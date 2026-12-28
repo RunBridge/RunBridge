@@ -20,7 +20,7 @@ export function renderHeader() {
   const links = siteConfig.navigation.map((item) => `<a href="${item.href}">${escapeHtml(item.label)}</a>`);
   return `<header class="site-header">
     <div class="nav-inner">
-      <a class="logo" href="/" aria-label="RunBridge home">
+      <a class="logo" href="/">
         <img src="/Docs/runbridge-logo-128.png" alt="" class="logo-img" width="30" height="30">
         <span>RunBridge<small>Treadmill → Garmin bridge</small></span>
       </a>

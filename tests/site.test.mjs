@@ -299,6 +299,14 @@ test('default link color meets WCAG AA contrast on the darkest card background',
   assert.ok(contrast >= 4.5, `Expected at least 4.5:1 contrast; received ${contrast.toFixed(2)}:1`);
 });
 
+test('analyzer controls are named and the extractor console is a log', async () => {
+  const analyzer = await readFile(new URL('../analyzer.html', import.meta.url), 'utf8');
+  const extractor = await readFile(new URL('../extractor.html', import.meta.url), 'utf8');
+  assert.match(analyzer, /<input id="file"[^>]*aria-label="Log file to analyze"/);
+  assert.match(analyzer, /<textarea id="supportText"[^>]*aria-label="Support summary"/);
+  assert.match(extractor, /<div [^>]*id="console"[^>]*role="log"/);
+});
+
 test('log extractor renders device and error text without interpreting HTML', async () => {
   const html = await readFile(new URL('../extractor.html', import.meta.url), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];

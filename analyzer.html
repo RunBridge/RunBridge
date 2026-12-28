@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <div class="nav-inner">
-      <a class="logo" href="/" aria-label="RunBridge home">
+      <a class="logo" href="/">
         <img src="/Docs/runbridge-logo-128.png" alt="" class="logo-img" width="30" height="30">
         <span>RunBridge<small>Treadmill → Garmin bridge</small></span>
       </a>
@@ -51,7 +51,7 @@
       <div><b>Drag & drop</b> a log file here, or pick one.</div>
       <div class="small">Recommended: use the "SupportPackage" file from the extractor.</div>
       <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top: 0.9rem; align-items:center;">
-        <input id="file" type="file" accept=".txt,text/plain" />
+        <input id="file" type="file" accept=".txt,text/plain" aria-label="Log file to analyze" />
         <button class="btn btn-primary" id="analyzeBtn" disabled>Analyze</button>
         <button class="btn btn-ghost" id="copyBtn" disabled>Copy Support Summary</button>
         <button class="btn btn-ghost" id="jsonBtn" disabled>Download JSON</button>
@@ -100,7 +100,7 @@
 
   <section class="card" style="margin-top: 1.5rem;">
     <div class="pill">Support summary (copy/paste)</div>
-    <textarea id="supportText" readonly></textarea>
+    <textarea id="supportText" aria-label="Support summary" readonly></textarea>
   </section>
 </main>
 
