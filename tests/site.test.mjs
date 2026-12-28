@@ -294,6 +294,11 @@ test('log extractor renders device and error text without interpreting HTML', as
 });
 
 test('generated compatibility guide includes store badges, watch checks and live FTMS steps', async () => {
+  const source = await readFile(new URL('../Docs/Compatibility.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /\{\{/);
+  for (const url of [siteConfig.googlePlayUrl, siteConfig.appStoreUrl]) assert.ok(source.includes(url));
+  assert.match(source, /0x1826 alone does not prove compatibility/i);
+  assert.match(source, /0x2ACD[^\n]*notifications/i);
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-badge-test-'));
   await buildSite({ outputDir });
@@ -303,6 +308,34 @@ test('generated compatibility guide includes store badges, watch checks and live
   assert.match(html, /class="store-badge-apple"[^>]+height="40"/);
   assert.match(html, /id="watches"[\s\S]*id="nrf-connect"[\s\S]*0x1826[\s\S]*0x2ACD[\s\S]*Enable notifications[\s\S]*safe walking speed/);
   assert.doesNotMatch(html, /hello@runbridge\.dev|compatibility list/i);
+  const hub = await readFile(path.join(outputDir, routeToFile('/compatibility/')), 'utf8');
+  for (const id of ['watches', 'nrf-connect']) {
+    assert.ok(hub.includes('href="/guides/check-compatibility/#' + id + '"'));
+    assert.ok(html.includes('<h2 id="' + id + '">'));
+  }
+});
+
+test('accuracy guide explains Garmin calibration limits and links to support', async () => {
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-accuracy-test-'));
+  await buildSite({ outputDir });
+  const html = await readFile(path.join(outputDir, routeToFile('/garmin-treadmill-accuracy/')), 'utf8');
+  assert.match(html, /1\.5 miles \(2\.4 km\).*1 mile \(1\.5 km\)/);
+  assert.match(html, /does not adjust lap data/i);
+  assert.ok(html.includes('href="https://support.garmin.com/en-US/?faq=bpO2rljrqH2yUG1wSG73s9"'));
+});
+
+test('Companion shows the Android example and explains the test results', async () => {
+  const { buildSite } = await import('../scripts/build-site.mjs');
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-companion-test-'));
+  await buildSite({ outputDir });
+  const html = await readFile(path.join(outputDir, routeToFile('/runbridge-companion/')), 'utf8');
+  const screenshot = await readFile(path.join(outputDir, 'Docs/companion-result.jpg'));
+  assert.ok(screenshot.length > 0 && screenshot.length < 80000);
+  assert.match(html, /<figure[^>]*>\s*<img src="\/Docs\/companion-result\.jpg" width="540" height="960" loading="lazy" alt="[^"]+"[^>]*>\s*<figcaption>[^<]*Android/);
+  for (const result of ['Verified Compatible', 'Likely Compatible', 'Inconclusive', 'Not Compatible']) {
+    assert.ok(html.includes('<h3>' + result + '</h3>'), result);
+  }
 });
 
 test('discovery pages have one intact purchase panel in main and guides have none', async () => {
@@ -323,8 +356,9 @@ test('discovery pages have one intact purchase panel in main and guides have non
     assert.ok(panel[1].includes('href="/compatibility/">Check compatibility</a>'), route);
     assert.ok(panel[1].includes(`href="${siteConfig.assembledEtsyUrl}">Get RunBridge on Etsy, $${siteConfig.assembledPrice}</a>`), route);
     if (route === '/connect-treadmill-to-garmin/') {
-      assert.ok(main.slice(0, panel.index).includes('Communication stays local over Bluetooth'));
-      assert.ok(main.slice(panel.index).includes('Before you try to connect'));
+      assert.equal(html.match(/<h1\b/g)?.length, 1);
+      assert.match(main.slice(0, panel.index), /<figure class="connection-diagram">[\s\S]*Bluetooth FTMS[\s\S]*RunBridge[\s\S]*Garmin watch[\s\S]*<figcaption>[^<]*independently\.<\/figcaption>\s*<\/figure>/);
+      assert.match(main.slice(panel.index), /<ol>\s*<li>[\s\S]*Indoor Run[\s\S]*solid green LED[\s\S]*<\/ol>/);
     }
     if (route === '/runbridge-companion/') {
       assert.ok(main.slice(0, panel.index).includes('Not Compatible'));

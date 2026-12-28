@@ -23,7 +23,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/Docs/runbridge-logo-128.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261228-2">
+  <link rel="stylesheet" href="/style.css?v=20261228-3">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"How to connect a Bluetooth treadmill to Garmin","headline":"How to connect a Bluetooth treadmill to Garmin","description":"Learn how FTMS treadmills report workout data, why Garmin watches may not read it directly, and how RunBridge connects compatible treadmills.","url":"https://runbridge.dev/connect-treadmill-to-garmin/","author":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"publisher":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"mainEntityOfPage":"https://runbridge.dev/connect-treadmill-to-garmin/","image":"https://runbridge.dev/Docs/runbridge-front.jpg"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://runbridge.dev/"},{"@type":"ListItem","position":2,"name":"How to connect a Bluetooth treadmill to Garmin","item":"https://runbridge.dev/connect-treadmill-to-garmin/"}]}</script>
 </head>
@@ -59,17 +59,18 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">How to connect a Bluetooth treadmill to Garmin</li></ol></nav>
       <h1>How to connect a Bluetooth treadmill to Garmin</h1>
 
-      <div class="prose"><p>Many modern treadmills broadcast workout data over Bluetooth. The common fitness-machine standard is <strong>FTMS</strong>, short for Fitness Machine Service. A treadmill can use FTMS to expose values such as speed and distance to compatible apps.</p>
-<p>Bluetooth on the product page is not enough by itself. Some treadmills use Bluetooth only for audio, heart-rate accessories or a manufacturer app. RunBridge needs a treadmill that exposes the relevant FTMS service and usable live workout data.</p>
-<h2>Why the treadmill may not pair directly</h2>
-<p>Garmin watches support familiar running-sensor profiles, including speed/cadence or foot-pod-style sensors. A treadmill broadcasting FTMS is speaking a different Bluetooth profile, so it may not appear as the running sensor the watch expects.</p>
-<p>RunBridge sits between those two profiles:</p>
-<ol>
-<li>It connects to the compatible FTMS treadmill.</li>
-<li>It reads the workout data the treadmill reports.</li>
-<li>It presents that data to Garmin as a supported running sensor.</li>
-</ol>
-<p>Communication stays local over Bluetooth; RunBridge does not need a cloud account or subscription.</p>
+      <div class="prose"><p>Most Bluetooth treadmills that share workout data with other apps use the Fitness Machine Service (FTMS). Garmin watches generally look for a running sensor such as a foot pod, so the two usually won’t pair directly. A bridge like RunBridge translates the treadmill’s FTMS data into the running sensor signals a compatible watch expects.</p>
+<figure class="connection-diagram">
+  <div role="img" aria-label="The treadmill sends Bluetooth FTMS data to RunBridge, which sends it to the Garmin watch as a running sensor.">
+    <span><strong>Treadmill</strong> (Bluetooth FTMS)</span>
+    <span aria-hidden="true">→</span>
+    <span><strong>RunBridge</strong></span>
+    <span aria-hidden="true">→</span>
+    <span><strong>Garmin watch</strong> (running sensor)</span>
+  </div>
+  <figcaption>The data comes from the treadmill’s own reports. RunBridge does not measure belt speed independently.</figcaption>
+</figure>
+
 <aside class="cta-panel">
   <h2>Want your Garmin to use treadmill-reported pace and distance?</h2>
   <p>RunBridge connects compatible Bluetooth FTMS treadmills to Garmin as an external running sensor.</p>
@@ -79,15 +80,39 @@
   </div>
 </aside>
 
-<h2>Before you try to connect</h2>
+<h2>What you need</h2>
 <ul>
-<li>Test your treadmill&#39;s live FTMS data with the free <a href="/runbridge-companion/">RunBridge Companion app</a>.</li>
-<li><a href="/guides/check-compatibility/#watches">Check your watch</a> for an external Bluetooth running sensor option.</li>
-<li>Remember that a treadmill&#39;s displayed speed can itself be miscalibrated. RunBridge relays the data the treadmill reports; it does not measure physical belt speed.</li>
+<li>A treadmill that sends live speed over Bluetooth FTMS.</li>
+<li>A Garmin watch that accepts an external Bluetooth running sensor.</li>
+<li>A RunBridge device, a USB-C cable and a 5V USB power source. A powered treadmill USB port, wall adapter or powered hub will work. The assembled device comes without a cable or power supply.</li>
 </ul>
-<h2>Pairing the system</h2>
-<p>Once compatibility is established, follow the <a href="/guides/quick-start/">RunBridge quick start guide</a>. Pair RunBridge to the treadmill first, then add its running sensor on Garmin. If either side does not connect, the <a href="/guides/troubleshooting/">troubleshooting guide</a> explains the LED states and the checks to perform.</p>
-<p>If your main problem is a pace or distance mismatch rather than pairing, read <a href="/garmin-treadmill-accuracy/">why Garmin treadmill data can be wrong</a>.</p>
+<p>Both connections use Bluetooth. After setup, you can leave your phone behind for workouts.</p>
+<h2>Check your treadmill first</h2>
+<p>A Bluetooth logo might mean the console can play music or connect to the manufacturer’s app. To find out whether it shares speed, run the free <a href="/runbridge-companion/">RunBridge Companion test</a> next to the console. Select your treadmill and follow the movement check. Use the treadmill controls yourself and keep the belt at a safe walking speed.</p>
+<p>Look for <strong>Verified Compatible</strong> and check whether your treadmill sends distance along with speed. If it sends usable speed alone, RunBridge can calculate distance from speed over time.</p>
+<p>If the result is unclear or you can’t use the app, follow the <a href="/guides/check-compatibility/">compatibility guide</a> before buying. It explains the results and how to check the live data manually.</p>
+<h2>Check your watch</h2>
+<p>Open <strong>Settings → Sensors &amp; Accessories → Add New</strong>. Look for <strong>Foot Pod</strong> or <strong>Running Speed/Cadence</strong>. Menu names vary by watch. If you’re unsure, check your model’s manual for Bluetooth support for that sensor type. Being able to pair headphones or a heart rate monitor doesn’t tell you whether the watch can use a running sensor.</p>
+<h2>Connect RunBridge to your Garmin</h2>
+<ol>
+<li><strong>Plug in RunBridge.</strong> Connect the USB-C cable to 5V USB power. The LED should light briefly. It may go dark again while the device is idle.</li>
+<li><strong>Turn on the treadmill.</strong> Enable Bluetooth on the console. Start a manual workout if the treadmill only broadcasts during an activity.</li>
+<li><strong>Disconnect other apps.</strong> End the Companion test and disconnect any phone or training app using the treadmill. Some consoles accept only one Bluetooth connection at a time.</li>
+<li><strong>Add the foot pod.</strong> On the watch, open the sensor menu above and choose Foot Pod or Running Speed/Cadence. Wait for <strong>RunBridge</strong> to appear, select it and save the sensor.</li>
+<li><strong>Set the data source.</strong> Open the saved RunBridge sensor. Set <strong>Speed</strong> to <strong>Always</strong>, <strong>Distance</strong> to <strong>Always</strong> and <strong>Cal. Factor</strong> to <strong>100.0</strong>. Turn <strong>auto-calibration off</strong>. If you normally run with another foot pod, disable it for this first test.</li>
+<li><strong>Start an Indoor Run or Treadmill activity</strong> on the watch. Confirm the sensor is connected. With the workout running and the belt moving, a <strong>solid green LED</strong> means the system is ready and data is flowing to the watch.</li>
+</ol>
+<p>The <a href="/guides/quick-start/">quick start guide</a> walks through the setup in detail. A fast magenta blink before you start the activity means the watch is connected but hasn’t requested running data yet.</p>
+<h2>What RunBridge does not do</h2>
+<p>You control the treadmill. RunBridge can’t start or stop the belt, change speed or transfer incline to Garmin. It estimates cadence from pace. If you want to measure your actual steps or check the belt’s physical speed, you’ll need a different sensor.</p>
+<p>If you already have pace and distance on the watch but they disagree with the console, <a href="/garmin-treadmill-accuracy/">check your Garmin treadmill accuracy</a> before buying anything.</p>
+<h2>If it does not connect</h2>
+<ul>
+<li><strong>No light at all?</strong> Unplug RunBridge for five seconds, then reconnect it. Try another USB port or adapter.</li>
+<li><strong>Watch can’t find RunBridge?</strong> Move within a couple of feet of the device and scan again under Foot Pod.</li>
+<li><strong>Connected but distance stays at zero?</strong> Check that the console workout has started and the belt is moving at a safe walking speed.</li>
+</ul>
+<p>For other patterns, <a href="/guides/led-states/">identify the LED state</a> and follow the <a href="/guides/troubleshooting/">troubleshooting checklist</a>.</p>
 </div>
     </div>
   </main>

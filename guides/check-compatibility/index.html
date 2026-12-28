@@ -23,7 +23,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/Docs/runbridge-logo-128.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261228-2">
+  <link rel="stylesheet" href="/style.css?v=20261228-3">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Check treadmill compatibility","headline":"Check treadmill compatibility","description":"Check whether a treadmill exposes the Bluetooth FTMS data RunBridge needs before purchasing.","url":"https://runbridge.dev/guides/check-compatibility/","author":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"publisher":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"mainEntityOfPage":"https://runbridge.dev/guides/check-compatibility/","image":"https://runbridge.dev/Docs/runbridge-front.jpg"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://runbridge.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://runbridge.dev/guides/"},{"@type":"ListItem","position":3,"name":"Check treadmill compatibility","item":"https://runbridge.dev/guides/check-compatibility/"}]}</script>
 </head>
@@ -59,136 +59,47 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">Check treadmill compatibility</li></ol></nav>
       <h1>Check treadmill compatibility</h1>
 
-      <div class="prose"><p>RunBridge sits between your treadmill and your Garmin watch. It relies on two things:</p>
-<ol>
-<li>An <strong>FTMS-enabled treadmill</strong> that broadcasts over Bluetooth.</li>
-<li>A <strong>Garmin watch</strong> that supports external speed/cadence / footpod sensors.</li>
-</ol>
+      <div class="prose"><p>To tell if your treadmill supports Bluetooth FTMS, use the free <a href="https://runbridge.dev/runbridge-companion/">RunBridge Companion app</a> to look for the Fitness Machine Service and check that it sends live speed while the belt moves. You’ll also need a Garmin watch that accepts an external Bluetooth running sensor.</p>
+<h2>What does Bluetooth on the console mean?</h2>
 <ul>
-<li><strong>Developed using:</strong> AssaultRunner Pro + Garmin Fenix 7 Pro Sapphire Solar</li>
-<li><strong>Treadmill compatibility:</strong> <a href="/compatibility/">Test your own treadmill with the free RunBridge Companion app</a>.</li>
-<li><strong>Recorded additional watch:</strong> Garmin Epix 2</li>
+<li><strong>Bluetooth audio</strong> lets you play sound through speakers or headphones.</li>
+<li><strong>A brand-only app</strong> may read workout data through a private connection that other devices can’t use.</li>
+<li><strong>FTMS</strong> is the Bluetooth <a href="https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/">Fitness Machine Service</a>, a standard way for exercise equipment to share workout data.</li>
 </ul>
-<hr>
-<h2>Supported (in general)</h2>
-<h3>Treadmills</h3>
-<p>RunBridge needs live <strong>Treadmill Data</strong> notifications with speed over Bluetooth <strong>FTMS</strong>.</p>
-<p>Even if your treadmill advertises FTMS or connects to Zwift or Kinomap, use RunBridge Companion to check that it sends live speed data.</p>
-<blockquote>
-<p>Note: Some treadmills only broadcast FTMS once a workout is started.</p>
-</blockquote>
-<h3 id="watches">Watches</h3>
-
-<p>A watch must support:</p>
-<ul>
-<li><strong>Foot Pod</strong> sensors, and/or</li>
-<li><strong>Running Speed/Cadence</strong> sensors</li>
-</ul>
-<p>Check that your watch can pair with an external sensor of this type over Bluetooth. Menus vary by model. Look under:</p>
-<blockquote>
-<p><strong>Settings → Sensors &amp; Accessories → Add New</strong></p>
-</blockquote>
-<hr>
-<h2>Not supported / poor fit</h2>
-<p>RunBridge is <strong>not</strong> a good fit if:</p>
-<ul>
-<li>Your treadmill only supports:<ul>
-<li>Proprietary app connections (e.g., brand-only apps) with no FTMS exposed</li>
-<li>Bluetooth audio (headphone icon only)</li>
-</ul>
-</li>
-<li>Your watch:<ul>
-<li>Does not support external running sensors</li>
-<li>Cannot pair to a Bluetooth footpod or running speed/cadence sensor</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h2>Recommended: check with RunBridge Companion</h2>
-<p>The easiest way to confirm FTMS support is <a href="/runbridge-companion/">RunBridge Companion</a> (free on Android and iOS). It scans for nearby Bluetooth treadmills, lets you confirm manufacturer and model, checks for FTMS / Treadmill Data / live notifications, guides a short movement check while <strong>you</strong> stay in control of the treadmill, and shows a clear compatibility result with a confidence level.</p>
-<p>Important:</p>
-<ul>
-<li>The app never controls treadmill speed, incline, start, or stop</li>
-<li>Nothing is uploaded automatically</li>
-<li>Diagnostics stay on your device until you choose to share them</li>
-</ul>
+<p>If Zwift or Kinomap reads speed directly over the treadmill’s own Bluetooth connection, that’s a good hint, but it doesn’t prove RunBridge compatibility. A foot pod connected to one of those apps tells you nothing about the console’s Bluetooth data.</p>
+<h2>Test with RunBridge Companion</h2>
 <div class="store-badges" aria-label="Download RunBridge Companion">
   <a href="https://play.google.com/store/apps/details?id=dev.runbridge.companion" aria-label="Get RunBridge Companion on Google Play"><img class="store-badge-google" src="/Docs/badges/google-play.png" alt="Get it on Google Play" width="150" height="58"></a>
   <a href="https://apps.apple.com/app/runbridge-companion/id6795531707" aria-label="Download RunBridge Companion on the App Store"><img class="store-badge-apple" src="/Docs/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
 </div>
 
-<h3>Steps</h3>
 <ol>
-<li>Install <strong>RunBridge Companion</strong> from the store link above for your phone.</li>
-<li>Stand near the treadmill, power it on, and enable Bluetooth.</li>
-<li>Scan for nearby treadmills and select yours.</li>
-<li>Confirm manufacturer and model if prompted.</li>
-<li>Follow the in-app FTMS / live-data check (and the short movement check if offered).</li>
-<li>Read the compatibility result and confidence level.</li>
+<li>Stand near the console, turn it on and enable Bluetooth. Disconnect other apps using the treadmill.</li>
+<li>Open Companion, scan and select your treadmill. Confirm the manufacturer and model if prompted. If it doesn’t appear, start a manual workout on the console and scan again.</li>
+<li>Follow the movement check at a <strong>safe walking speed</strong>. <strong>You control the belt.</strong> Companion never starts or stops the treadmill or changes speed or incline.</li>
+<li>Read the result, confidence level, reasons and limitations. Nothing uploads automatically. Diagnostics stay on your phone unless you choose to share them.</li>
 </ol>
-<p>If the result is unclear, you can save diagnostics on the device and optionally share a ZIP with support.</p>
-<hr>
-<h2 id="nrf-connect">Alternative FTMS check with nRF Connect</h2>
+<h2>How to read the result</h2>
+<ul>
+<li><strong>Verified Compatible</strong> means the test found usable live data. The result tells you whether the treadmill provides distance, RunBridge calculates it from speed or a standard FTMS control request is required. Check your watch next.</li>
+<li><strong>Likely Compatible</strong> means the test found promising signs but couldn’t verify everything. If the belt was stationary, repeat the movement check at a safe walking speed.</li>
+<li><strong>Inconclusive</strong> means there wasn’t enough evidence to decide. Disconnect other Bluetooth apps and retry during a workout.</li>
+<li><strong>Not Compatible</strong> means the test couldn’t find FTMS or usable treadmill data. Hold off on buying. Check the console’s workout mode and retest before ruling out the machine.</li>
+</ul>
+<h2 id="watches">Check your Garmin watch</h2>
 
-<p>If you can&#39;t use RunBridge Companion, try <strong>nRF Connect for Mobile</strong> by Nordic Semiconductor (free on iOS and Android). Seeing the FTMS service (0x1826) is evidence of FTMS support, not proof of compatibility. RunBridge needs live <strong>Treadmill Data</strong> notifications (characteristic <strong>0x2ACD</strong>) with speed.</p>
-<h3>Steps</h3>
+<p>On the watch, open <strong>Settings → Sensors &amp; Accessories → Add New</strong>. Look for <strong>Foot Pod</strong> or <strong>Running Speed/Cadence</strong>. Names vary by model. Confirm in the watch manual that it supports this type of external sensor over <strong>Bluetooth</strong>. If it doesn’t, RunBridge won’t work with that watch.</p>
+<h2 id="nrf-connect">Manual FTMS check with nRF Connect</h2>
+
+<p>If you can’t use Companion, install <strong>nRF Connect for Mobile</strong> by Nordic Semiconductor from Google Play or the App Store.</p>
 <ol>
-<li><p><strong>Install the app</strong></p>
-<ul>
-<li>Search for <strong>“nRF Connect for Mobile”</strong> in the App Store or Google Play.</li>
-<li>Install and open it.</li>
-</ul>
-</li>
-<li><p><strong>Get close to the treadmill</strong></p>
-<ul>
-<li>Stand near the treadmill console.</li>
-<li>Make sure the treadmill is powered on and Bluetooth is enabled.</li>
-</ul>
-</li>
-<li><p><strong>Scan for devices</strong></p>
-<ul>
-<li>In nRF Connect, go to the <strong>Scanner</strong> tab.</li>
-<li>Tap <strong>Scan</strong>.</li>
-<li>If needed, start a simple workout on the treadmill so it begins broadcasting.</li>
-</ul>
-</li>
-<li><p><strong>Find your treadmill</strong></p>
-<ul>
-<li>Look for a device name that matches your treadmill brand/model, or something clearly related to it.</li>
-<li>Tap that device in the list.</li>
-</ul>
-</li>
-<li><p><strong>Check for FTMS / Fitness Machine service</strong></p>
-<ul>
-<li>After connecting, look at the list of services.</li>
-<li>You’re interested in a service named <strong>“Fitness Machine”</strong> or with the UUID <strong>0x1826</strong>.</li>
-<li>Some apps also label this as <strong>FTMS</strong> or <strong>Fitness Machine Service</strong>.</li>
-</ul>
-</li>
-<li><p><strong>Check live Treadmill Data</strong></p>
-<ul>
-<li>Expand <strong>Fitness Machine</strong> and open <strong>Treadmill Data (0x2ACD)</strong>.</li>
-<li>Enable notifications for that characteristic.</li>
-<li>Use the treadmill controls to move the belt at a safe walking speed. Check that new values keep arriving while the belt moves. If the app shows decoded data, look for <strong>Instantaneous Speed</strong>.</li>
-</ul>
-</li>
+<li>Near the powered console, open <strong>Scanner</strong>, tap <strong>Scan</strong> and connect to your treadmill. If needed, start a workout on the console to make it visible.</li>
+<li>Find <strong>Fitness Machine Service (0x1826)</strong>. Seeing 0x1826 alone does not prove compatibility. RunBridge needs live speed updates.</li>
+<li>Expand the service and select <strong>Treadmill Data (0x2ACD)</strong>. Enable notifications for this characteristic.</li>
+<li>Use the treadmill controls yourself to move the belt at a <strong>safe walking speed</strong>. Look for repeated updates while you walk. If the app decodes the values, check that <strong>Instantaneous Speed</strong> is above zero. Raw values alone can be hard to interpret.</li>
 </ol>
-<p>If you don’t see the FTMS service:</p>
-<ul>
-<li>The treadmill might not expose FTMS</li>
-<li>Or it may only advertise FTMS after a specific mode/workout is started</li>
-<li>Or it only talks to a proprietary phone app</li>
-</ul>
-<p>If you’re not sure what you’re seeing, grab a screenshot and email it to<br><a href="mailto:support@runbridge.dev">support@runbridge.dev</a>.</p>
-<hr>
-<h2>Still not sure?</h2>
-<p>Before buying (or before spending more time troubleshooting), send us:</p>
-<ul>
-<li>Treadmill brand and model</li>
-<li>Garmin watch model</li>
-<li>A RunBridge Companion result / screenshot, or nRF Connect screenshots (optional)</li>
-</ul>
-<p>to <strong><a href="mailto:support@runbridge.dev">support@runbridge.dev</a></strong> and we’ll help you interpret the results.</p>
+<h2>Still unsure?</h2>
+<p>Email <a href="mailto:support@runbridge.dev">support@runbridge.dev</a> with the treadmill brand and model and your Garmin model. Include your Companion result or an nRF Connect screenshot if you like. You can also choose to share a diagnostic ZIP from Companion.</p>
 </div><nav class="doc-next" aria-label="Documentation links"><a href="/guides/">All guides</a><a href="/compatibility/">Treadmill compatibility</a><a href="/runbridge-companion/">Companion app</a></nav>
     </div>
   </main>

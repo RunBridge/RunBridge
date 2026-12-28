@@ -9,6 +9,7 @@ import {
   makeBreadcrumbSchema,
   renderBreadcrumbs,
   renderCompatibilityHub,
+  renderConnectionDiagram,
   renderDocsIndex,
   renderGuideRedirect,
   renderHomePage,
@@ -26,7 +27,8 @@ function interpolate(source) {
     .replaceAll('{{APP_STORE_URL}}', siteConfig.appStoreUrl)
     .replaceAll('{{GOOGLE_PLAY_URL}}', siteConfig.googlePlayUrl)
     .replaceAll('{{DIY_ETSY_URL}}', siteConfig.diyEtsyUrl)
-    .replaceAll('{{STORE_BADGES}}', renderStoreBadges)
+    .replace(/<!-- store-badges -->[\s\S]*?<!-- \/store-badges -->/, renderStoreBadges)
+    .replaceAll('{{CONNECTION_DIAGRAM}}', renderConnectionDiagram)
     .replaceAll('{{PURCHASE_CTA}}', renderPurchaseCta);
 }
 
@@ -77,7 +79,7 @@ export async function buildSite({ outputDir = projectRoot } = {}) {
     for (const relative of ['privacy', 'compliance']) {
       await cp(path.join(projectRoot, relative), path.join(outputDir, relative), { recursive: true });
     }
-    for (const relative of ['favicon.ico', 'apple-touch-icon.png', 'Docs/runbridge-logo-128.png', 'Docs/runbridge-front.webp', 'Docs/runbridge-front.jpg', 'Docs/badges/google-play.png', 'Docs/badges/app-store.svg']) {
+    for (const relative of ['favicon.ico', 'apple-touch-icon.png', 'Docs/runbridge-logo-128.png', 'Docs/runbridge-front.webp', 'Docs/runbridge-front.jpg', 'Docs/companion-result.jpg', 'Docs/badges/google-play.png', 'Docs/badges/app-store.svg']) {
       await mkdir(path.dirname(path.join(outputDir, relative)), { recursive: true });
       await copyFile(path.join(projectRoot, relative), path.join(outputDir, relative));
     }

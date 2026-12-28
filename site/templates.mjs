@@ -1,6 +1,6 @@
 import { canonicalUrl, siteConfig } from './config.mjs';
 
-const stylesheet = '/style.css?v=20261228-2';
+const stylesheet = '/style.css?v=20261228-3';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -130,6 +130,19 @@ export function renderStoreBadges() {
   <a href="${siteConfig.googlePlayUrl}" aria-label="Get RunBridge Companion on Google Play"><img class="store-badge-google" src="/Docs/badges/google-play.png" alt="Get it on Google Play" width="150" height="58"></a>
   <a href="${siteConfig.appStoreUrl}" aria-label="Download RunBridge Companion on the App Store"><img class="store-badge-apple" src="/Docs/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
 </div>`;
+}
+
+export function renderConnectionDiagram() {
+  return `<figure class="connection-diagram">
+  <div role="img" aria-label="The treadmill sends Bluetooth FTMS data to RunBridge, which sends it to the Garmin watch as a running sensor.">
+    <span><strong>Treadmill</strong> (Bluetooth FTMS)</span>
+    <span aria-hidden="true">→</span>
+    <span><strong>RunBridge</strong></span>
+    <span aria-hidden="true">→</span>
+    <span><strong>Garmin watch</strong> (running sensor)</span>
+  </div>
+  <figcaption>The data comes from the treadmill’s own reports. RunBridge does not measure belt speed independently.</figcaption>
+</figure>`;
 }
 
 export function renderPurchaseCta() {

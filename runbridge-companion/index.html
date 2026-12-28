@@ -23,7 +23,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/Docs/runbridge-logo-128.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=20261228-2">
+  <link rel="stylesheet" href="/style.css?v=20261228-3">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Test your treadmill with RunBridge Companion","description":"Use the free RunBridge Companion app to scan for FTMS treadmills, inspect live data and check likely RunBridge compatibility before buying.","url":"https://runbridge.dev/runbridge-companion/","author":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"publisher":{"@type":"Organization","name":"RunBridge","url":"https://runbridge.dev"},"applicationCategory":"UtilitiesApplication","operatingSystem":"iOS, Android","isAccessibleForFree":true,"downloadUrl":["https://apps.apple.com/app/runbridge-companion/id6795531707","https://play.google.com/store/apps/details?id=dev.runbridge.companion"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://runbridge.dev/"},{"@type":"ListItem","position":2,"name":"Test your treadmill with RunBridge Companion","item":"https://runbridge.dev/runbridge-companion/"}]}</script>
 </head>
@@ -59,26 +59,43 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Test your treadmill with RunBridge Companion</li></ol></nav>
       <h1>Test your treadmill with RunBridge Companion</h1>
 
-      <div class="prose"><p>Not sure whether your treadmill works with RunBridge? Test it first with the free RunBridge Companion app.</p>
-<h2>What the app checks</h2>
-<p>RunBridge Companion can find nearby Bluetooth FTMS treadmills, inspect the services they expose and show live treadmill data needed for a compatibility check. It helps determine whether RunBridge is likely to work before you purchase hardware.</p>
-<p>Testing happens locally over Bluetooth and follows RunBridge&#39;s privacy-first approach. The app is a testing and support tool; it does not turn your phone into the RunBridge hardware sensor used by Garmin.</p>
-<h2>How to test</h2>
-<ol>
-<li>Install RunBridge Companion on your phone.</li>
-<li>Turn on the treadmill and enable its Bluetooth workout connection.</li>
-<li>Open the compatibility test and select the treadmill.</li>
-<li>Start the belt at a safe walking speed so the app can inspect live data.</li>
-<li>Review the result and any diagnostic details.</li>
-</ol>
+      <div class="prose"><p>RunBridge Companion is a free app that checks whether your treadmill sends the live Bluetooth data RunBridge needs. Test your machine before you buy. The app can’t turn your phone into the RunBridge hardware, and you won’t need your phone for normal workouts.</p>
+<p>Companion requires <strong>Android 8.0 or later</strong> on Android phones and <strong>iOS 26.5 or later</strong> on iPhone.</p>
 <div class="store-buttons">
   <a class="btn btn-primary" href="https://apps.apple.com/app/runbridge-companion/id6795531707">Download on the App Store</a>
   <a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=dev.runbridge.companion">Get it on Google Play</a>
 </div>
 
-<h2>After the test</h2>
-<p>With <strong>Verified Compatible</strong>, <a href="/guides/check-compatibility/#watches">check your watch&#39;s sensor options</a> before buying. You can get RunBridge assembled or choose the <a href="https://runbridge.etsy.com/listing/4457693029/runbridge-bluetooth-treadmill-to-garmin">DIY digital download on Etsy</a>. For setup, follow the <a href="/guides/quick-start/">quick start guide</a>.</p>
-<p>For <strong>Likely Compatible</strong> or <strong>Inconclusive</strong>, repeat the test with the belt moving at a safe walking speed. If you see <strong>Not Compatible</strong> or the result is still unclear, hold off on buying and <a href="/guides/support-and-policies/">contact RunBridge support</a>. You can share diagnostics if you choose.</p>
+<h2>What the app checks</h2>
+<p>Companion looks for the Bluetooth Fitness Machine Service (FTMS) and checks whether the treadmill sends live speed updates reliably. If the treadmill omits distance, the app checks whether RunBridge can calculate it from speed. The test also flags unusual Bluetooth behavior and identifies treadmills that require a standard FTMS control request.</p>
+<h2>Run the test</h2>
+<ol>
+<li>Stand near the console. Turn on the treadmill, enable Bluetooth and disconnect other apps using the machine.</li>
+<li>Open Companion, scan for treadmills and select yours. Confirm the brand and model if asked. If you can’t find it, start a manual workout on the console and scan again.</li>
+<li>Follow the app’s movement check. Use the console to move the belt at a <strong>safe walking speed</strong>. You stay in control. Companion never starts or stops the belt or changes speed or incline.</li>
+<li>Read the result, confidence level, reasons, limitations and suggested next step.</li>
+</ol>
+<figure class="companion-result">
+  <img src="/Docs/companion-result.jpg" width="540" height="960" loading="lazy" alt="Verified Compatible with high confidence. Companion received nonzero speed and saw the treadmill’s own distance increase.">
+  <figcaption>Example result from the Android app.</figcaption>
+</figure>
+
+<h2>What your result means</h2>
+<h3>Verified Compatible</h3>
+<p>The test confirmed usable live data. The rest of the title tells you how the treadmill shares it.</p>
+<ul>
+<li><strong>Native Speed and Distance</strong> means the treadmill sends both readings.</li>
+<li><strong>RunBridge Calculates Distance</strong> means RunBridge can use the speed readings to calculate distance over time.</li>
+<li><strong>Control Request Required</strong> means the treadmill requires a standard FTMS request to share data. You still operate the treadmill yourself.</li>
+</ul>
+<p><a href="/guides/check-compatibility/#watches">Check your watch’s Bluetooth sensor options</a> before choosing the assembled device or the <a href="https://runbridge.etsy.com/listing/4457693029/runbridge-bluetooth-treadmill-to-garmin">DIY digital download on Etsy</a>. If you already have RunBridge, <a href="/guides/quick-start/">follow the quick start guide</a>.</p>
+<h3>Likely Compatible</h3>
+<p>The app found signs of support but couldn’t confirm all the data, often because the belt wasn’t moving. Repeat the test at a safe walking speed.</p>
+<h3>Inconclusive</h3>
+<p>The app couldn’t gather enough evidence. Close other apps connected to the treadmill and retry with a workout running.</p>
+<h3>Not Compatible</h3>
+<p>Hold off on buying. <strong>FTMS Not Found</strong> means Companion couldn’t find the fitness service. Check whether the console requires a workout to start broadcasting. <strong>No Usable Treadmill Data</strong> means the test didn’t receive the live readings RunBridge needs. Retry with the belt moving at a safe walking speed.</p>
+<p>If the result is still unclear, <a href="/guides/support-and-policies/">contact support</a> with your treadmill and watch models and the result. You can also <a href="/guides/check-compatibility/#nrf-connect">check FTMS manually with nRF Connect</a>.</p>
 <aside class="cta-panel">
   <h2>Want your Garmin to use treadmill-reported pace and distance?</h2>
   <p>RunBridge connects compatible Bluetooth FTMS treadmills to Garmin as an external running sensor.</p>
@@ -87,6 +104,10 @@
     <a class="btn btn-secondary" href="https://runbridge.etsy.com/listing/4441603208/runbridge-bluetooth-treadmill-adapter">Get RunBridge on Etsy, $49</a>
   </div>
 </aside>
+
+<h2>Privacy and diagnostics</h2>
+<p>The test runs locally over Bluetooth. No account is required and nothing uploads automatically. Saved results and diagnostic captures stay in the app’s private storage. You can delete them in the app. Unsent captures expire after 30 days.</p>
+<p>You decide whether and where to share a report using your phone’s share sheet. It can include the selected treadmill’s Bluetooth data, the brand and model you entered, and basic app and phone details. Companion may read the treadmill serial number locally but only includes it if you opt in. See the <a href="/privacy/">privacy policy</a> for details.</p>
 </div>
     </div>
   </main>
