@@ -135,6 +135,7 @@ test('compatibility starts with Companion and keeps every report in a closed dis
 test('generated and hand-written pages share both menus and the standard footer', async () => {
   const normalize = (html) => html.replace(/>\s+</g, '><');
   const header = normalize(renderHeader());
+  assert.ok(header.includes('<span>RunBridge™<small>'));
   assert.deepEqual(siteConfig.navigation.map(({ label, href }) => [label, href]), [
     ['Compatibility', '/compatibility/'], ['Companion app', '/runbridge-companion/'],
     ['Learn', '/garmin-treadmill-guides/'], ['Support', '/guides/'], ['Get RunBridge', '/#get-runbridge'],
@@ -144,6 +145,8 @@ test('generated and hand-written pages share both menus and the standard footer'
   assert.ok(header.includes(`<details class="nav-menu"><summary>Menu</summary><nav aria-label="Mobile navigation">${links}</nav></details>`));
   const home = normalize(renderHomePage());
   assert.ok(home.includes(header));
+  assert.ok(home.includes('<p>RunBridge™ translates compatible FTMS data'));
+  assert.equal(home.match(/™/g).length, 2);
   const footer = home.match(/<footer class="site-footer">.*?<\/footer>/s)[0];
   assert.match(footer, /href="\/about\/">About<\/a>/);
   assert.match(footer, /href="\/guides\/">Support guides<\/a>/);
@@ -159,13 +162,32 @@ test('generated and hand-written pages share both menus and the standard footer'
   }
 });
 
-test('public pages use root-relative internal links and assets in the body', async () => {
+test('terms explain trademark use in the intellectual property section', async () => {
+  const html = await readFile(new URL('../terms.html', import.meta.url), 'utf8');
+  const section = html.match(/<h2>8\. Intellectual Property<\/h2>(.*?)<h2>/s)[1];
+  assert.ok(section.includes('<p>RunBridge™ is a trademark of Brian Matthew Emily. You may use the name to refer accurately to our products, for example in a review or a compatibility discussion. You may not use it, or a confusingly similar name, in a way that suggests your product, service or website is ours or is endorsed by us.</p>'));
+  assert.ok(html.includes('Last updated: 2026-12-31'));
+});
+
+test('public pages use root-relative links and keep trademark notices out of metadata', async () => {
   const { buildSite } = await import('../scripts/build-site.mjs');
   const outputDir = await mkdtemp(path.join(tmpdir(), 'runbridge-body-links-'));
   await buildSite({ outputDir });
+  const notice = 'RunBridge is a trademark of Brian Matthew Emily. Garmin is a trademark of Garmin Ltd. or its subsidiaries. RunBridge is not affiliated with or endorsed by Garmin.';
+  const withFooter = new Set([...publicRoutes.map(routeToFile),
+    'terms.html', 'privacy/index.html', 'compliance/index.html', 'extractor.html', 'analyzer.html']);
   for (const file of await readdir(outputDir, { recursive: true })) {
     if (!file.endsWith('.html')) continue;
     const html = await readFile(path.join(outputDir, file), 'utf8');
+    const footer = html.match(/<footer\b[^>]*>.*?<\/footer>/is)?.[0];
+    const expected = withFooter.has(file.split(path.sep).join('/'));
+    assert.equal(Boolean(footer), expected, file);
+    assert.equal(html.split(notice).length - 1, expected ? 1 : 0, file);
+    if (footer) assert.ok(footer.includes('<p>' + notice + '</p>'), file);
+    for (const [tag] of html.matchAll(/<title\b[^>]*>.*?<\/title>|<meta\b[^>]*>/gis)) {
+      assert.doesNotMatch(tag, /[®™]/, file);
+    }
+    assert.doesNotMatch(JSON.stringify(jsonLdBlocks(html)), /[®™]/, file);
     const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     for (const [, url] of body.matchAll(/\b(?:href|src)\s*=\s*["']([^"']*)["']/gi)) {
       if (url.startsWith('#') || /^\/(?!\/)/.test(url)) continue;
